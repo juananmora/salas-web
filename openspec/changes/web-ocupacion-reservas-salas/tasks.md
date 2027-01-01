@@ -56,6 +56,11 @@ Fuentes: [[adlc-prd]] (RF-01 a RF-06, RNF-01 a RNF-05), [[adlc-criterios]] (AC-0
 - [x] 6.1 Recorrer AC-01 a AC-19 de extremo a extremo con la API simulada y el formulario en escritorio y a 360 px (RF-01 a RF-06, RNF-01 a RNF-05) (AC-01 a AC-19)
   - Verificación: `npm test` en verde (34/34), `npm run build && npm start` sirve la web, `openspec validate web-ocupacion-reservas-salas --strict` pasa («is valid»), y la evidencia de AC está en el informe de pruebas de QA (`reports/iter-1/dlv-qa-engineer.md`). AC-10 y AC-15 solo tienen prueba unitaria, como está previsto en 2.1 y 3.2.
 
+## 7. Versión en el pie de página
+
+- [x] 7.1 `public/index.html`: el pie muestra el texto «v1.0» como `span.footer-version`, independiente de `#version` que rellena `src/app.js` (RF-07)
+  - Verificación: `test/style.test.js` «the footer shows the version v1.0» en verde; `npm test` en verde.
+
 ## Workflow follow-up
 
 - Archivar el cambio en `openspec/specs/` antes de la pull request (el delta de `list-page` reemplaza el requisito vigente).
