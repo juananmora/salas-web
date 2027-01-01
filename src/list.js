@@ -1,10 +1,30 @@
+import { ApiError } from './api.js';
+
+/** Room card: name, capacity and the day's reservations, as groupByRoom returns them. */
 const escapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const escapeHtml = (text) => String(text).replace(/[&<>"']/g, (char) => escapes[char]);
 
-export const itemCard = (item) => `<li class="card"><h2>${escapeHtml(item.name)}</h2></li>`;
+export const noRoomsMessage = 'No hay salas dadas de alta en la API.';
 
-export const loadItems = async (apiUrl, resource, fetchImpl = fetch) => {
-  const response = await fetchImpl(`${apiUrl}/api/${resource}`);
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return (await response.json())[resource];
+const slots = (reservations) =>
+  reservations.length === 0
+    ? '<p class="free">Libre todo el día</p>'
+    : `<ul class="slots">${reservations
+        .map((r) => `<li>${escapeHtml(`${r.startTime}–${r.endTime}`)} · ${escapeHtml(r.reservedBy)}</li>`)
+        .join('')}</ul>`;
+
+export const roomCard = ({ room, reservations }) =>
+  `<li class="card"><h2>${escapeHtml(room.name)}</h2><p class="capacity">Aforo: ${escapeHtml(room.capacity)} personas</p>${slots(reservations)}</li>`;
+
+/** Status line shown above the rooms once the day is loaded. */
+export const dayStatus = (roomCount, date, skipped) => {
+  const count = roomCount ? `${roomCount} salas el ${date}.` : noRoomsMessage;
+  return skipped ? `${count} Algunos datos de la API no se han podido leer y se han omitido.` : count;
+};
+
+/** What the page says when the API cannot be read. */
+export const loadErrorMessage = (error, apiUrl) => {
+  if (error instanceof ApiError && error.kind === 'http') return 'La API ha respondido con un error. Inténtalo de nuevo.';
+  if (error instanceof ApiError && error.kind === 'invalid') return 'La API ha devuelto datos que no se pueden leer.';
+  return `No se puede conectar con la API (${apiUrl}). Comprueba que está en marcha y vuelve a intentarlo.`;
 };

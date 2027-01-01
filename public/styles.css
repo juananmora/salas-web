@@ -7,6 +7,7 @@
   --border: #d9d9d9;
   --accent: #7500c0;
   --focus: #a100ff;
+  --error: #b00020;
   --brand-bg: #000000;
   --brand-text: #ffffff;
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -17,18 +18,40 @@ header { background: var(--bg); }
 .brand-bar { background: var(--brand-bg); color: var(--brand-text); }
 .brand-mark { display: block; max-width: 960px; margin: 0 auto; padding: 0.75rem 1.5rem; font-weight: 700; font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .header-inner, main, .footer-inner { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
-h1 { font-family: var(--font); font-weight: 700; color: var(--text); margin: 0; font-size: 2.5rem; }
+h1 { font-family: var(--font); font-weight: 700; color: var(--text); margin: 0; font-size: 2.5rem; overflow-wrap: anywhere; }
 header p, footer { color: var(--muted); }
 footer { background: var(--surface); border-top: 1px solid var(--border); }
 .footer-inner { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; font-size: 0.85rem; }
 .demo-notice { margin: 0; }
 a { color: var(--accent); }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+input:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+section + section { margin-top: 2rem; }
+section h2 { font-size: 1.75rem; margin: 0 0 0.75rem; }
 #catalog-title { font-size: 1.75rem; margin: 0 0 0.25rem; }
 #catalog-subtitle { font-size: 0.9rem; color: var(--muted); margin: 0 0 1rem; }
 #status { margin: 0 0 1rem; padding: 0.75rem 1rem; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 4px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0 0 1rem; }
+.toolbar label { font-weight: 700; }
 .grid { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-.card { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+.card { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; min-width: 0; overflow-wrap: anywhere; }
 .card h2 { margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--text); }
 .card i { color: var(--muted); font-size: 0.85rem; }
+.capacity { margin: 0.25rem 0 0.5rem; color: var(--muted); }
+.slots { list-style: none; margin: 0; padding: 0; }
+.slots li { padding: 0.25rem 0; border-top: 1px solid var(--border); }
+.free { margin: 0; color: var(--muted); font-style: italic; }
 .price { font-weight: 700; color: var(--accent); }
+button { font: inherit; font-weight: 700; padding: 0.5rem 1rem; border: 1px solid var(--accent); border-radius: 4px; background: var(--accent); color: var(--brand-text); cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: wait; }
+input, select { font: inherit; padding: 0.5rem; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); color: var(--text); max-width: 100%; min-width: 0; }
+.booking { margin: 0; }
+.booking button { margin-top: 1rem; }
+.fields { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.field { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.field label { font-weight: 700; }
+.field input, .field select { width: 100%; }
+.field-error { margin: 0; color: var(--error); font-size: 0.9rem; overflow-wrap: anywhere; }
+.message { margin: 0 0 1rem; padding: 0.75rem 1rem; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 4px; background: var(--surface); color: var(--text); overflow-wrap: anywhere; }
+.message:empty { padding: 0; margin: 0; border: 0; }
+.message.error { border-left-color: var(--error); }

@@ -47,6 +47,8 @@ test('text and control colours meet WCAG AA', () => {
     ['text', 'surface', 4.5],
     ['muted', 'surface', 4.5],
     ['brand-text', 'brand-bg', 4.5],
+    ['brand-text', 'accent', 4.5],
+    ['error', 'bg', 4.5],
     ['focus', 'bg', 3],
   ];
   for (const [fg, bg, min] of pairs) {
@@ -58,4 +60,9 @@ test('text and control colours meet WCAG AA', () => {
 test('the page has a title and a place for the version', () => {
   assert.match(header, /<h1>[^<]+<\/h1>/);
   assert.match(footer, /id="version"/);
+});
+
+test('no fixed width wider than a 360 px phone, so nothing scrolls sideways', () => {
+  const fixed = [...css.matchAll(/(?<![-\w])(?:min-)?width:\s*(\d+)px/g)].map((m) => Number(m[1]));
+  assert.ok(fixed.every((px) => px <= 360), `anchos fijos mayores de 360 px: ${fixed}`);
 });
