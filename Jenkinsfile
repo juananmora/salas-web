@@ -70,9 +70,9 @@ pipeline {
             }
             echo "${env.COMPONENT} in ${env.TARGET}: ${env.PREVIOUS ?: 'nothing'} -> ${params.VERSION}"
             script {
-              // The public address of salas-api in each environment: the factory's
-              // k8s/jenkins/06-salas.yaml publishes it there.
-              env.API_URL = env.API_URL ?: [dev: 'http://localhost:30121', pre: 'http://localhost:30122', pro: 'http://localhost:30123'][env.TARGET]
+              // The browser and the E2E tests both call salas-api: its name in the cluster reaches it from
+              // both, because OrbStack resolves cluster names on the Mac.
+              env.API_URL = env.API_URL ?: "http://salas-api.salas-${env.TARGET}.svc.cluster.local:3000"
             }
             sh '''
               # The browser calls salas-api directly: the environment must say where it is.
