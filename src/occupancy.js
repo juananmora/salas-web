@@ -6,3 +6,12 @@ export const groupByRoom = (rooms, reservations) =>
       .filter((reservation) => reservation.roomId === room.id)
       .sort((a, b) => a.startTime.localeCompare(b.startTime)),
   }));
+
+/** Hands out request ids; only the newest one is still allowed to change the page. */
+export const requestGate = () => {
+  let latest = 0;
+  return {
+    next: () => ++latest,
+    isLatest: (id) => id === latest,
+  };
+};

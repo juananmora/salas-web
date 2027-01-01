@@ -1,7 +1,7 @@
-import { createApi, ApiError } from './api.js';
-import { submitBooking } from './booking.js';
-import { groupByRoom } from './occupancy.js';
-import { escapeHtml, noRoomsMessage, roomCard } from './list.js';
+import { createApi } from './api.js';
+import { confirmationMessage, submitBooking } from './booking.js';
+import { groupByRoom, requestGate } from './occupancy.js';
+import { dayStatus, escapeHtml, loadErrorMessage, roomCard } from './list.js';
 
 const config = window.APP_CONFIG;
 const api = createApi(config.apiUrl);
@@ -9,15 +9,9 @@ const $ = (id) => document.getElementById(id);
 const fields = ['roomId', 'date', 'startTime', 'endTime', 'reservedBy'];
 
 let rooms = [];
-let latestRequest = 0;
+const gate = requestGate();
 
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-
-const loadErrorMessage = (error) => {
-  if (error instanceof ApiError && error.kind === 'http') return 'La API ha respondido con un error. Inténtalo de nuevo.';
-  if (error instanceof ApiError && error.kind === 'invalid') return 'La API ha devuelto datos que no se pueden leer.';
-  return `No se puede conectar con la API (${config.apiUrl}). Comprueba que está en marcha y vuelve a intentarlo.`;
-};
 
 const fillRoomSelect = (list) => {
   const select = $('roomId');
@@ -30,21 +24,19 @@ const fillRoomSelect = (list) => {
 
 /** Shows the rooms and the occupancy of one day. A newer request discards the answer of an older one. */
 const showDay = async (date) => {
-  const request = ++latestRequest;
+  const request = gate.next();
   $('status').textContent = 'Cargando…';
   $('items').innerHTML = '';
   try {
     const [roomList, reservations] = await Promise.all([api.rooms(), api.reservations(date)]);
-    if (request !== latestRequest) return;
+    if (!gate.isLatest(request)) return;
     rooms = roomList.items;
     fillRoomSelect(rooms);
     $('items').innerHTML = groupByRoom(rooms, reservations.items).map(roomCard).join('');
-    const skipped = roomList.skipped + reservations.skipped;
-    const count = rooms.length ? `${rooms.length} salas el ${date}.` : noRoomsMessage;
-    $('status').textContent = skipped ? `${count} Algunos datos de la API no se han podido leer y se han omitido.` : count;
+    $('status').textContent = dayStatus(rooms.length, date, roomList.skipped + reservations.skipped);
   } catch (error) {
-    if (request !== latestRequest) return;
-    $('status').textContent = loadErrorMessage(error);
+    if (!gate.isLatest(request)) return;
+    $('status').textContent = loadErrorMessage(error, config.apiUrl);
   }
 };
 
@@ -90,12 +82,10 @@ $('booking-form').addEventListener('submit', async (event) => {
       $('form-alert').textContent = result.message;
       return;
     }
-    const { roomId, date, startTime, endTime } = result.reservation;
-    const room = rooms.find((item) => item.id === roomId)?.name ?? 'la sala';
-    $('booking-status').textContent = `Reserva confirmada: ${room}, ${date} de ${startTime} a ${endTime}.`;
-    $('day').value = date;
-    $('date').value = date;
-    showDay(date);
+    $('booking-status').textContent = confirmationMessage(rooms, result.reservation);
+    $('day').value = result.reservation.date;
+    $('date').value = result.reservation.date;
+    showDay(result.reservation.date);
   } finally {
     submit.disabled = false;
   }

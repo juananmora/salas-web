@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ApiError, createApi } from '../src/api.js';
-import { groupByRoom } from '../src/occupancy.js';
+import { dayStatus, loadErrorMessage, noRoomsMessage } from '../src/list.js';
+import { groupByRoom, requestGate } from '../src/occupancy.js';
 
 const json = (status, body) => ({ ok: status < 400, status, json: async () => body });
 const rooms = [
@@ -46,6 +47,12 @@ test('AC-06 an HTTP error keeps its status', async () => {
   await assert.rejects(api.reservations('2027-03-10'), (error) => error.kind === 'http' && error.status === 500);
 });
 
+test('AC-05 and AC-06 the page says what went wrong with the API', () => {
+  assert.match(loadErrorMessage(new ApiError('network'), 'http://api'), /No se puede conectar con la API \(http:\/\/api\)/);
+  assert.match(loadErrorMessage(new ApiError('http', 500), 'http://api'), /respondido con un error/);
+  assert.match(loadErrorMessage(new ApiError('invalid', 200), 'http://api'), /no se pueden leer/);
+});
+
 test('AC-10 rooms without a name or with a non-numeric capacity are dropped and counted', async () => {
   const data = [rooms[0], { id: 'r3', name: '', capacity: 3 }, { id: 'r4', name: 'Coral', capacity: '6' }, null];
   const api = createApi('http://api', async () => json(200, data));
@@ -56,6 +63,11 @@ test('AC-10 malformed reservations are dropped and counted', async () => {
   const data = [reservation(), reservation({ startTime: '9:00' }), reservation({ reservedBy: ' ' })];
   const api = createApi('http://api', async () => json(200, data));
   assert.deepEqual(await api.reservations('2027-03-10'), { items: [data[0]], skipped: 2 });
+});
+
+test('AC-10 the day status says when API data was skipped', () => {
+  assert.equal(dayStatus(2, '2027-03-10', 0), '2 salas el 2027-03-10.');
+  assert.match(dayStatus(2, '2027-03-10', 3), /omitido/);
 });
 
 test('an answer that is not a JSON array is invalid', async () => {
@@ -71,6 +83,11 @@ test('the date of the query is encoded and the day is asked for', async () => {
   });
   await api.reservations('2027-03-10');
   assert.equal(asked, 'http://api/reservations?date=2027-03-10');
+});
+
+test('AC-02 an empty room list shows the no-rooms message and no room cards', () => {
+  assert.equal(dayStatus(0, '2027-03-10', 0), noRoomsMessage);
+  assert.deepEqual(groupByRoom([], [reservation()]), []);
 });
 
 test('AC-03 groups the reservations of a day by room, ordered by start time', () => {
@@ -90,4 +107,12 @@ test('AC-03 groups the reservations of a day by room, ordered by start time', ()
 test('AC-04 a room without reservations on the new day is free', () => {
   const grouped = groupByRoom(rooms, []);
   assert.deepEqual(grouped.map((g) => g.reservations), [[], []]);
+});
+
+test('AC-04 an answer to an older day request is discarded', () => {
+  const gate = requestGate();
+  const first = gate.next();
+  const second = gate.next();
+  assert.equal(gate.isLatest(first), false);
+  assert.equal(gate.isLatest(second), true);
 });

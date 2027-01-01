@@ -70,3 +70,9 @@ export const submitBooking = async (createReservation, form) => {
     return { ok: false, kind, message: messages[kind] };
   }
 };
+
+/** Confirmation after a 201; names the room when the page knows it. */
+export const confirmationMessage = (rooms, { roomId, date, startTime, endTime }) => {
+  const room = rooms.find((item) => item.id === roomId)?.name ?? 'la sala';
+  return `Reserva confirmada: ${room}, ${date} de ${startTime} a ${endTime}.`;
+};

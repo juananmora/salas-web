@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { ApiError } from '../src/api.js';
-import { submitBooking, validateBooking } from '../src/booking.js';
+import { ApiError, createApi } from '../src/api.js';
+import { confirmationMessage, submitBooking, validateBooking } from '../src/booking.js';
 
 const form = {
   roomId: 'r1',
@@ -50,6 +50,41 @@ test('AC-11 and AC-12 a 201 sends the exact body and confirms with the reservati
   assert.deepEqual(result, { ok: true, reservation: created });
 });
 
+test('AC-11 the confirmation names the room and the slot, or says "la sala" if the room is unknown', () => {
+  assert.equal(
+    confirmationMessage([{ id: 'r1', name: 'Atlas', capacity: 8 }], form),
+    'Reserva confirmada: Atlas, 2027-03-10 de 09:00 a 10:00.',
+  );
+  assert.equal(confirmationMessage([], form), 'Reserva confirmada: la sala, 2027-03-10 de 09:00 a 10:00.');
+});
+
+test('AC-12 createReservation sends a JSON POST with the booking as body', async () => {
+  const calls = [];
+  const api = createApi('http://api', async (url, init) => {
+    calls.push({ url, init });
+    return json(201, { id: 'b9', ...form });
+  });
+  const created = await api.createReservation(form);
+  assert.equal(calls[0].url, 'http://api/reservations');
+  assert.equal(calls[0].init.method, 'POST');
+  assert.equal(calls[0].init.headers['Content-Type'], 'application/json');
+  assert.deepEqual(JSON.parse(calls[0].init.body), form);
+  assert.equal(created.id, 'b9');
+});
+
+test('AC-12 a 201 whose body is not a reservation, or is not JSON, is invalid', async () => {
+  const wrongBody = createApi('http://api', async () => json(201, { id: 'x' }));
+  await assert.rejects(wrongBody.createReservation(form), (error) => error.kind === 'invalid');
+  const notJson = createApi('http://api', async () => ({
+    ok: true,
+    status: 201,
+    json: async () => {
+      throw new SyntaxError('Unexpected end of JSON input');
+    },
+  }));
+  await assert.rejects(notJson.createReservation(form), (error) => error.kind === 'invalid');
+});
+
 test('AC-13 a 409 says the slot is taken', async () => {
   const result = await submitBooking(async () => {
     throw new ApiError('http', 409);
@@ -93,3 +128,7 @@ test('an unexpected error is reported without leaking its text', async () => {
   assert.equal(result.kind, 'unknown');
   assert.doesNotMatch(result.message, /stack/);
 });
+
+function json(status, body) {
+  return { ok: status < 400, status, json: async () => body };
+}

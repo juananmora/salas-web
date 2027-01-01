@@ -70,8 +70,10 @@ pipeline {
             }
             echo "${env.COMPONENT} in ${env.TARGET}: ${env.PREVIOUS ?: 'nothing'} -> ${params.VERSION}"
             sh '''
+              # The browser calls salas-api directly: the environment must say where it is.
+              [ -n "${API_URL:-}" ] || { echo "API_URL is not set for $TARGET: the public address of salas-api"; exit 1; }
               sed -e "s|__IMAGE__|$PULL_REGISTRY/$COMPONENT@$DIGEST|" -e "s|__VERSION__|$VERSION|" \
-                -e "s|__ENVIRONMENT__|$TARGET|" deploy/kubernetes.yaml > manifest.yaml
+                -e "s|__ENVIRONMENT__|$TARGET|" -e "s|__API_URL__|$API_URL|" deploy/kubernetes.yaml > manifest.yaml
               kubectl -n "salas-$TARGET" apply -f manifest.yaml
             '''
             script { env.APPLIED = 'yes' }
