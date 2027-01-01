@@ -1,7 +1,7 @@
 // Client of salas-api. Every answer is checked before the page uses it.
 export class ApiError extends Error {
   constructor(kind, status) {
-    super(`API ${kind}${status ? ` ${status}` : ''}`);
+    super(status ? `API ${kind} ${status}` : `API ${kind}`);
     this.name = 'ApiError';
     this.kind = kind;
     this.status = status;

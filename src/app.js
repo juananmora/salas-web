@@ -62,10 +62,10 @@ $('version').textContent = `salas-web ${config.version} · ${config.environment}
 $('day').value = today();
 $('date').value = $('day').value;
 
-$('day').addEventListener('change', () => {
+$('day').addEventListener('change', async () => {
   if (!$('day').value) return;
   $('date').value = $('day').value;
-  showDay($('day').value);
+  await showDay($('day').value);
 });
 $('reload').addEventListener('click', () => showDay($('day').value));
 
@@ -85,7 +85,7 @@ $('booking-form').addEventListener('submit', async (event) => {
     $('booking-status').textContent = confirmationMessage(rooms, result.reservation);
     $('day').value = result.reservation.date;
     $('date').value = result.reservation.date;
-    showDay(result.reservation.date);
+    await showDay(result.reservation.date);
   } finally {
     submit.disabled = false;
   }
@@ -98,4 +98,4 @@ for (const name of fields) {
   });
 }
 
-showDay($('day').value);
+await showDay($('day').value);
