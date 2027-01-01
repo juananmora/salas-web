@@ -32,7 +32,7 @@ Nota de nombres: los tests de este cambio llevan el prefijo «AVISO AC-xx» para
 
 ## 4. Verificación de integración
 
-- [ ] 4.1 Comprobación manual en el navegador con una API simulada de AC-03 (fallo de `POST /reservations` sin aviso de no responde) y AC-05 (recuperación: el aviso desaparece tras una carga correcta) (RF-02, RF-04) (AC-03, AC-05). AC-01, AC-02 y AC-06 quedan cubiertos por tests automáticos (tareas 1.2 y 2.1)
+- [x] 4.1 Comprobación manual en el navegador con una API simulada de AC-03 (fallo de `POST /reservations` sin aviso de no responde) y AC-05 (recuperación: el aviso desaparece tras una carga correcta) (RF-02, RF-04) (AC-03, AC-05). AC-01, AC-02 y AC-06 quedan cubiertos por tests automáticos (tareas 1.2 y 2.1)
   - Verificación: capturas en `reports/iter-2/capturas/` y resultados en `reports/iter-2/`; `npm test` en verde antes de la captura.
 
 ## Workflow follow-up

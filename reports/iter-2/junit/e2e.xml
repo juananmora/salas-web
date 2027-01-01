@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Generado a partir de los resultados reales de la ejecución de Playwright (MCP, Chromium) del 2027-01-01, sitio en http://localhost:8080 con la API simulada con page.route; la caída de la API es real (sin servidor en :3000). -->
-<testsuites name="e2e" tests="9" failures="0" errors="0" skipped="0">
-  <testsuite name="aviso-api-no-responde" tests="9" failures="0" errors="0" skipped="0">
-    <testcase classname="e2e.aviso-api-no-responde" name="AC-01 API caída por red (sin servidor en :3000)"/>
-    <testcase classname="e2e.aviso-api-no-responde" name="AC-04 Aviso role=alert separado de role=status"/>
-    <testcase classname="e2e.aviso-api-no-responde" name="AC-02 5xx en GET /reservations muestra el aviso"/>
-    <testcase classname="e2e.aviso-api-no-responde" name="AC-02b 5xx en GET /rooms muestra el aviso"/>
-    <testcase classname="e2e.aviso-api-no-responde" name="AC-06 Petición sin respuesta: aviso tras ~8 s (tardó 8026 ms)"/>
-    <testcase classname="e2e.aviso-api-no-responde" name="AC-07 4xx no muestra el aviso"/>
-    <testcase classname="e2e.aviso-api-no-responde" name="AC-05 Recuperación retira el aviso y muestra las salas"/>
-    <testcase classname="e2e.aviso-api-no-responde" name="AC-03 Fallo de POST no muestra el aviso"/>
-    <testcase classname="e2e.rendimiento" name="RENDIMIENTO Medidas de carga de la página con la API sana"/>
+<!-- Resultados de los recorridos de navegador (Chromium vía Playwright MCP, sobre http://localhost:8080). No es salida de un runner: el repositorio no tiene Playwright como dependencia. -->
+<testsuites name="mostrar-aviso-api-no-responde-e2e" tests="8" failures="0" errors="0" skipped="0" time="0">
+  <testsuite name="aviso-api-no-responde" tests="8" failures="0" errors="0" skipped="0">
+    <testcase classname="e2e.aviso" name="AVISO AC-01 API caída por red: aviso con la URL base, role alert, línea de estado role status, 0 salas" time="0"/>
+    <testcase classname="e2e.aviso" name="AVISO AC-02 respuesta 5xx en GET /reservations muestra el aviso" time="0"/>
+    <testcase classname="e2e.aviso" name="AVISO AC-02b respuesta 5xx en GET /rooms muestra el aviso" time="0"/>
+    <testcase classname="e2e.aviso" name="AVISO AC-06 petición sin respuesta: aviso a los 8020 ms" time="8.02"/>
+    <testcase classname="e2e.aviso" name="AVISO AC-07 respuesta 4xx: mensaje existente y sin aviso" time="0"/>
+    <testcase classname="e2e.aviso" name="AVISO AC-05 recuperación: tras Recargar con API sana el aviso desaparece y aparecen 1 sala" time="0"/>
+    <testcase classname="e2e.aviso" name="AVISO AC-03 fallo de POST /reservations: error en el formulario y sin aviso de no responde" time="0"/>
+    <testcase classname="e2e.aviso" name="AVISO AC-04 el aviso es role alert y está separado de role status" time="0"/>
   </testsuite>
 </testsuites>

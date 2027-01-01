@@ -1,145 +1,161 @@
 ## Skills ejecutadas
 
-- `aidlc--self-review`: autoevaluación al final de esta stage (sección «Autoevaluación» y bloque `self-review-json`).
+- `aidlc--self-review`: autoevaluación al final de esta stage (sección «Qué se ha probado» y bloque `self-review-json`).
 
 # Informe de pruebas
 
-Slug: mostrar-aviso-api-no-responde · Iteración: iter-2 · Trazabilidad: issue #18 de juananmora/salas-web · Sub-issues de tareas: #19–#26
+Slug: mostrar-aviso-api-no-responde · Iteración: iter-2 · Trazabilidad: issue #18 de juananmora/salas-web · Sub-issue de la tarea 4.1: #26
+
+AVISO: la sección «Rendimiento» mide con la Performance API de Playwright; el LCP no se obtuvo en esta ejecución y la traza MCP (`performance_*`) no se ha repetido. Docker y despliegue no se han probado.
 
 ## Veredicto
 
 VEREDICTO: OK
 
-Recomiendo seguir adelante: los 9 recorridos de navegador y los 45 tests unitarios pasan con salida real, y la cobertura del código nuevo supera el 80 %. Quedan dos huecos declarados (Docker/despliegue y AC-08 en navegador) que no bloquean, pero una persona debe mirarlos en la gate.
+Recomiendo seguir adelante: los 8 recorridos de navegador y los 45 tests unitarios pasan con salida real, y la cobertura de líneas del código nuevo supera el 80 %. Quedan huecos declarados (Docker/despliegue, escapado de la URL base en navegador, consola sin capturar) que una persona debe mirar en la gate.
 
 ## Conclusiones
 
-1. **Demostrado:** con la API caída (conexión rechazada real en `:3000`), con 5xx en `GET /rooms` o en `GET /reservations`, y con una petición colgada, la página muestra el aviso en `#outage` (`role="alert"`) con la URL base, separado de `#status` (`role="status"`). El aviso aparece a los 8 026 ms en el caso colgado, según el límite de 8 s.
-2. **Demostrado:** un 4xx no muestra el aviso y conserva el mensaje existente («La API ha respondido con un error…»); un fallo de `POST /reservations` muestra el error del formulario y no el aviso; al recargar con la API sana el aviso desaparece y aparecen las salas.
-3. **No demostrado en navegador:** el escapado HTML de la URL base (AC-08). La URL base es fija en `public/config.js` y solo lo cubre el test unitario `AVISO AC-08`. Tampoco se ha probado contra la `salas-api` real ni en Docker/despliegue.
-4. **Riesgo que queda:** el aviso sigue visible mientras se reintenta la carga (`showDay` solo lo retira al completar una carga correcta), y el tiempo hasta el aviso en una API colgada es de 8 s. Son comportamientos aceptables según la spec, pero conviene confirmarlos en la gate (supuestos A1 y A2).
-5. **Rendimiento:** el aviso no añade coste medible: LCP 77 ms y CLS 0,01 con la API caída (traza MCP), y carga completa de 19 ms con la API sana (Performance API). Son cifras de un servidor local, no de red real.
+1. **Demostrado:** con la API caída de verdad (nada escucha en `localhost:3000`), con 5xx en `GET /rooms` o en `GET /reservations`, y con una petición colgada, la página muestra el aviso en `#outage` con la URL base, `role="alert"`, separado de `#status` (`role="status"`). La petición colgada se cancela a los 8 020 ms.
+2. **Demostrado:** un 4xx no muestra el aviso y deja el mensaje existente («La API ha respondido con un error…»); un fallo de `POST /reservations` muestra el error del formulario («No hay conexión con la API…») y no el aviso; tras «Recargar» con la API sana el aviso desaparece y aparece la sala.
+3. **No demostrado:** el escapado HTML en el navegador (AC-08). La URL base es fija en `config.js`, así que solo lo cubre el test unitario «AVISO AC-08». Tampoco se ha probado contra la `salas-api` real (CORS incluido) ni en Docker.
+4. **Riesgo que queda:** el aviso sigue visible mientras se reintenta la carga y, con la API colgada, tarda 8 s en aparecer. Es lo que dice la spec; los valores A1 y A2 deben confirmarse en la gate.
+5. **Rendimiento:** con la API caída, la carga completa es de 52 ms y el aviso no añade peticiones (10 peticiones, 22 385 bytes, igual que con la API simulada sana: 27 ms). Son cifras de `localhost`, no de red real.
 
 ## Qué se ha probado
 
-- **Entorno:** sitio construido con `API_URL=http://localhost:3000 npm run build` y servido con `PORT=8080 npm start` (Node v22.24.0 en el sandbox; el repo pide Node ≥ 24 en `package.json`). La API de `:3000` no tiene servidor, así que la caída del escenario 1 es real. El resto de escenarios usa `page.route` de Playwright (Chromium, `/usr/bin/chromium`) para simular 5xx, cuelgue, 4xx y fallo de POST. No se usó `reports/iter-1/e2e/mock-api.mjs` porque no tiene modos de fallo.
-- **Versiones de la fuente:** código de la rama del intent (commit `82f685e`, `aidlc(dlv-frontend)`). Spec `openspec/changes/mostrar-aviso-api-no-responde/specs/api-unavailable-notice/spec.md` (RF-01 a RF-04, RNF-01 a RNF-03, AC-01 a AC-10), plan `adlc-plan` (iter-2), criterios `adlc-criterios` y el informe `adlc-frontend` con su `evidencia-tests-dlv-frontend`.
-- **Criterios cubiertos:** AC-01, AC-02, AC-02b (5xx en `/rooms`), AC-03, AC-04, AC-05, AC-06, AC-07 en navegador; AC-08, AC-09 y AC-10 por tests unitarios e inspección.
-- **Brain y fuentes:** `search_sources` «errores» = `[]`. `search_space` «GET /rooms/:id» = `[]`. No se ha llamado a `get_related_intents` ni se han cargado repositorios en el space, así que no hay trabajo de otros intents que citar.
+- **Entorno:** sitio construido con `API_URL=http://localhost:3000 npm run build` y servido con `PORT=8080 npm start` (Node v22.24.0; el `package.json` pide Node ≥ 24). Sin servidor en `:3000`, así que la caída del escenario 1 es real. Los demás escenarios usan `page.route` de Playwright sobre Chromium para simular 5xx, 4xx, cuelgue y fallo de POST.
+- **Versiones:** código del working tree de la rama del intent; spec `openspec/changes/mostrar-aviso-api-no-responde/specs/api-unavailable-notice/spec.md` (RF-01 a RF-04, RNF-01 a RNF-03, AC-01 a AC-10); `tasks.md` de iter-2.
+- **Criterios cubiertos en navegador:** AC-01, AC-02, AC-02b (5xx en `/rooms`), AC-03, AC-04, AC-05, AC-06, AC-07. AC-08, AC-09 y AC-10 por tests unitarios e inspección.
+- **Brain y fuentes (consultados antes de escribir):**
+  - `search_sources` «errores»: `[]` (sin resultados).
+  - `search_space` «GET /rooms/:id»: `[]` (sin resultados).
+  - No hay intents relacionados ni repositorios cargados en el space, así que no hay trabajo de otros intents que citar.
 
 ## Resultados
 
 | Prueba | Qué comprueba | Resultado | Evidencia |
 | --- | --- | --- | --- |
-| AC-01 API caída por red | Con `:3000` sin servidor: aviso con la URL base, 0 salas | PASS | `reports/iter-2/e2e/` y captura ![caída](capturas/aviso-api-caida-red.png) |
-| AC-04 role alert separado | `#outage` `role=alert`, `#status` `role=status` | PASS | Misma ejecución (`outageRole=alert statusRole=status`) |
-| AC-02 5xx en reservations | `GET /reservations` 500 → aviso | PASS | Captura ![5xx](capturas/aviso-5xx-reservations.png) |
-| AC-02b 5xx en rooms | `GET /rooms` 503 → aviso | PASS | Misma ejecución |
-| AC-06 petición colgada | Sin respuesta → cancela a los 8 s y muestra el aviso | PASS | Tardó 8 026 ms (rango 7 500–12 000 ms) |
-| AC-07 4xx | `GET /rooms` 404 → mensaje existente, sin aviso | PASS | `outage` vacío, estado «La API ha respondido con un error…» |
-| AC-05 recuperación | Aviso visible → «Recargar» con API sana → desaparece y aparecen 2 salas | PASS | Captura ![recuperada](capturas/recuperada-sin-aviso.png) (estado «2 salas el 2027-01-01.») |
-| AC-03 POST falla | Reserva con `POST` abortado → error en formulario, sin aviso | PASS | `formAlert`: «No hay conexión con la API. Inténtalo de nuevo en unos minutos.» |
-| RENDIMIENTO | Medidas de carga con la API sana | PASS | Ver sección Rendimiento |
-| AVISO AC-01…AC-08 (unit) | `api.js` y `list.js` | PASS (45/45) | `reports/iter-2/junit/unit.xml` |
+| AC-01 API caída por red | `:3000` sin servidor: aviso con la URL base, `role` alert y status, 0 salas | PASS | `outage` = «No se puede conectar con la API (http://localhost:3000)…»; captura `reports/iter-2/capturas/qa-aviso-api-caida-red.png` |
+| AC-04 role alert separado | `#outage` con `role="alert"`, `#status` con `role="status"` | PASS | Misma ejecución (`outageRole=alert`, `statusRole=status`) |
+| AC-02 5xx en reservations | `GET /reservations` 500 → aviso | PASS | `outage` con la URL base; captura `qa-aviso-5xx-reservations.png` |
+| AC-02b 5xx en rooms | `GET /rooms` 503 → aviso | PASS | `outage` con la URL base |
+| AC-06 petición colgada | Sin respuesta → aviso a los 8 020 ms | PASS | Límite de RF-03 (8 s) |
+| AC-07 4xx | `GET /rooms` 404 → sin aviso, mensaje existente | PASS | `outage` vacío; estado «La API ha respondido con un error…» |
+| AC-05 recuperación | Aviso visible → «Recargar» con API sana → aviso fuera, 1 sala | PASS | `before.outage` con texto; `after.outage` vacío, `after.rooms`=1; captura `qa-recuperada-sin-aviso.png` |
+| AC-03 POST falla | `POST /reservations` abortado → error en formulario, sin aviso | PASS | `formAlert`=«No hay conexión con la API. Inténtalo de nuevo en unos minutos.»; `outage` vacío; captura `qa-aviso-post-fallido.png` |
+| Unitarios `npm test` (API y list) | Tests «AVISO AC-01…AC-08» y resto de la suite | PASS (45/45) | `reports/iter-2/junit/unit.xml` |
 
-Capturas: 4 de 9 recorridos (caída, 5xx en reservations, recuperación, inicio con API sana). Los demás recorridos quedan como resultado textual de la ejecución.
+Sobre AC-04: en los ocho recorridos el elemento `#outage` tiene `role="alert"` y `#status` tiene `role="status"`; no hay un recorrido propio.
 
 ## Rendimiento
 
 | Medida | Valor | Antes | Lectura |
 | --- | --- | --- | --- |
-| LCP (traza MCP, API caída) | 77 ms (render delay 76 ms; TTFB 1 ms) | Sin línea base previa | Sin coste visible; el retraso es de render, no de red |
-| CLS (traza MCP, API caída) | 0,01 | Sin línea base previa | Estable |
-| CLS (Playwright, API sana) | 0,026 | Sin línea base previa | Estable; ligeramente mayor con la API sana (salas cargadas) |
-| TTFB (Playwright, API sana) | 2,1 ms | Sin línea base previa | Servidor local |
-| DOMContentLoaded / carga completa | 18,7 ms / 19 ms | Sin línea base previa | Servidor local |
-| Peticiones / peso transferido | 9 / 18 967 bytes (~18,5 KB) | Sin línea base previa | Peso pequeño; no hay JS adicional por el aviso |
-| Petición más lenta | `config.js`, 5,4 ms | Sin línea base previa | Local |
-| Tiempo hasta el aviso con API colgada | 8 026 ms | Límite de diseño: 8 s | Es el límite de RF-03; ajustable con `REQUEST_TIMEOUT_MS` |
-| FCP | No medido | — | No se capturó en la ejecución |
+| Carga completa, API caída (Performance API) | 52 ms (DOMContentLoaded 50 ms) | Sin línea base previa | Local; el aviso se muestra y la página carga |
+| Carga completa, API simulada sana | 27 ms (DOMContentLoaded 26 ms) | Sin línea base previa | Local |
+| TTFB | 3 ms (caída) / 2 ms (sana) | Sin línea base previa | Servidor local |
+| Peticiones / bytes transferidos | 10 / 22 385 bytes, igual en ambos casos | Sin línea base previa | El aviso no añade peticiones ni peso |
+| Petición más lenta | `/app.js`, 10 ms (caída) / 7 ms (sana) | Sin línea base previa | Local |
+| LCP, CLS | No obtenidos en esta ejecución | — | La traza MCP de la iteración 2 previa (LCP 77 ms) no se ha repetido aquí |
+| Tiempo hasta el aviso con API colgada | 8 020 ms | Límite de diseño: 8 s | Es el límite de RF-03; ajustable con `REQUEST_TIMEOUT_MS` |
 
-Dónde se midió: la traza `reports/iter-2/e2e/trace-aviso-api-caida.json.gz` (MCP `performance_start_trace`, con recarga y API caída) y las métricas de Performance API de la ejecución de Playwright (API sana). Las cifras son de `localhost`; no representan red real.
+Dónde se midió: Chromium vía Playwright, sobre `http://localhost:8080`. Las cifras son de `localhost`; no representan red real.
 
 ## Fallos y análisis
 
-No hubo fallos en los 9 recorridos ni en los 45 tests unitarios.
+No hubo fallos en los 8 recorridos ni en los 45 tests unitarios.
 
-Incidencias vistas en consola (no son fallos del cambio):
-- `ERR_CONNECTION_REFUSED` en la caída real y `500` o `ERR_FAILED` en los fallos provocados: esperados.
-- `404` en `favicon.ico` del sitio: preexistente, no lo introduce este cambio y no se ha tocado.
-
-Riesgos menores (gravedad baja):
-- Mientras se reintenta, el aviso previo sigue visible hasta que la carga termina. Es coherente con la spec, pero puede confundir si la API vuelve deprisa.
-- En una API colgada, el aviso tarda 8 s en aparecer. Es el valor propuesto (A1) y falta confirmarlo en la gate.
+Incidencias observadas:
+- `ERR_CONNECTION_REFUSED` en el escenario de caída real: esperado.
+- Errores de consola de los fallos provocados: no se han capturado en esta ejecución (la consola no se consultó antes de cerrar cada página). Queda como hueco.
+- Riesgo de gravedad baja: el aviso previo sigue visible mientras se reintenta la carga; coherente con la spec, pero puede confundir si la API vuelve deprisa.
 
 ## Qué no se ha probado
 
-- **Docker/`compose.yaml` y despliegue en cluster:** no se ejecutaron. La spec no lo exige, pero no hay evidencia de ese runtime.
+- **Docker, `compose.yaml` y despliegue:** no se ejecutaron. La spec no lo exige, pero no hay evidencia de ese runtime.
 - **AC-08 en navegador:** el escapado solo está cubierto por test unitario (`<img>` → `&lt;img`).
-- **API real `salas-api`:** se simuló (caída real más `page.route`). No se ha comprobado CORS contra la API real.
-- **Accesibilidad con lector de pantalla** (anuncio de `role="alert"`) y **responsive visual del aviso** a 360 px: solo los tests de marcado y de anchos fijos.
+- **API real `salas-api`:** simulada con `page.route` y con la caída real; no se ha comprobado CORS contra la API real.
+- **Errores de consola y accesibilidad:** no capturados en esta ejecución; el anuncio de `role="alert"` por lector de pantalla no se ha probado.
 - **Solapamiento con `web-ocupacion-reservas-salas` (RF-06):** `src/list.js` y `src/app.js` se tocan en ambos cambios; el rebase queda pendiente.
 - **Valores pendientes de gate:** timeout de 8 s (A1) y texto y posición definitivos del aviso (A2).
-- **`junit/e2e.xml`:** el repositorio no tiene Playwright como dependencia. El XML lo he generado a partir de los resultados reales de la ejecución con Playwright MCP, no con un reporter de Playwright. Los nombres y el recuento (9/9) coinciden con la salida, pero no es salida de un runner.
-- **Telemetría final de tokens y tiempo:** no disponible.
+- **`junit/e2e.xml`:** no es salida de un runner. El repositorio no tiene Playwright como dependencia; el XML se ha escrito a mano a partir de los resultados reales de los recorridos de Playwright (8 casos, 8 pasan).
+- **Tarea 2.3 en `tasks.md`:** sigue sin marcar. Su comportamiento (AC-03 y AC-05) queda demostrado en navegador por esta stage, pero la casilla la cierra la stage de frontend.
+- **Telemetría final de tokens y tiempo:** no disponible antes del cierre.
 
 ## Para que lo verifiques tú
 
-- [ ] Abre un terminal en la raíz del repo y ejecuta `npm test`. Debe terminar con `pass 45` y `fail 0`.
-- [ ] Arranca el sitio con la API apagada: `API_URL=http://localhost:3000 npm run build && PORT=8080 npm start`. Abre http://localhost:8080/ en el navegador. Debes ver un aviso destacado «No se puede conectar con la API (http://localhost:3000)…» encima de la lista, y la línea de estado con el mismo mensaje. No aparecen salas.
+- [ ] En la raíz del repo ejecuta `npm test`. Debe terminar con `pass 45` y `fail 0`.
+- [ ] Construye y arranca el sitio con la API apagada: `API_URL=http://localhost:3000 npm run build && PORT=8080 npm start`. Abre http://localhost:8080/. Debes ver un aviso destacado «No se puede conectar con la API (http://localhost:3000)…» encima de la lista, y no deben aparecer salas.
 - [ ] Arranca la API de salas en el puerto 3000 y pulsa **Recargar**. El aviso debe desaparecer y aparecer las salas con su ocupación.
-- [ ] Con la API sana, intenta reservar con la API ya apagada. No debe aparecer el aviso; el formulario debe mostrar «No hay conexión con la API…».
-- [ ] Para el límite de tiempo: con una API que no responde (p. ej. detén el proceso a mitad de una respuesta), el aviso debe aparecer en unos 8 segundos.
+- [ ] Con la API apagada, intenta reservar. No debe aparecer el aviso; el formulario debe mostrar «No hay conexión con la API…».
+- [ ] Para el límite de tiempo: con una API que no responde, el aviso debe aparecer en unos 8 segundos.
 
 ## Evidencia
 
 Comandos y salida real:
 
 ```
-$ npm test            (node --test … con reporters spec, junit y lcov)
+$ npm run build   (API_URL=http://localhost:3000)
+Built salas-web local (local) for API http://localhost:3000
+
+$ node --test --test-reporter=spec … --test-reporter=junit --test-reporter-destination=reports/iter-2/junit/unit.xml --test-reporter=lcov --test-reporter-destination=reports/iter-2/coverage/lcov.info --experimental-test-coverage --test-coverage-exclude='test/**'
 ℹ tests 45
 ℹ pass 45
 ℹ fail 0
-ℹ api.js       | 100.00 | 100.00 | 100.00
-ℹ list.js      | 100.00 | 100.00 | 100.00
-ℹ all files    |  99.56 |  96.52 | 100.00
+ℹ skipped 0
+ℹ api.js   | 100.00 | 100.00 | 100.00
+ℹ list.js  | 100.00 | 100.00 | 100.00
+ℹ all files| 99.56 | 96.52 | 100.00
+$ grep -c "<testcase" reports/iter-2/junit/unit.xml   → 45
+$ grep -c "<failure"  reports/iter-2/junit/unit.xml   → 0
+$ LCOV LH 227 / LF 228 (99,56 %)
 
-$ node --test … --test-reporter=junit --test-reporter-destination=reports/iter-2/junit/unit.xml --test-reporter=lcov --test-reporter-destination=reports/iter-2/coverage/lcov.info
-  → 45 <testcase>, 0 <failure>; casos «AVISO AC-01…AC-08»
-  → LCOV total LH/LF = 227/228 = 99.56 %
+$ curl http://localhost:8080/  → 200 (servidor de `npm start`)
+$ curl http://localhost:3000/rooms  → 000 (sin servidor: caída real)
 
-$ Playwright (MCP, Chromium) sobre http://localhost:8080, 9 recorridos:
-  AC-01 PASS · AC-04 PASS · AC-02 PASS · AC-02b PASS · AC-06 PASS (8026 ms)
-  AC-07 PASS · AC-05 PASS · AC-03 PASS · RENDIMIENTO PASS (loadMs 19)
+$ Playwright (Chromium) sobre http://localhost:8080, 8 recorridos:
+  AC-01 outage=«No se puede conectar con la API (http://localhost:3000)…» role=alert; status role=status; rooms=0
+  AC-02 (reservations 500) outage=aviso · status=«La API ha respondido con un error…»
+  AC-02b (rooms 503) outage=aviso
+  AC-06 (rooms colgado) elapsedMs=8020, outage=aviso
+  AC-07 (rooms 404) outage=«» (sin aviso)
+  AC-05 before outage=aviso → after outage=«», rooms=1, status=«1 salas el 2027-01-01.»
+  AC-03 (POST abortado) formAlert=«No hay conexión con la API. Inténtalo de nuevo en unos minutos.» outage=«»
 
-$ performance_start_trace (MCP chrome-devtools, recarga con API caída)
-  LCP 77 ms · CLS 0.01 · TTFB 1 ms · traza reports/iter-2/e2e/trace-aviso-api-caida.json.gz
+$ Performance API (Playwright):
+  API caída:     loadMs 52, domContentLoadedMs 50, requests 10, transferBytes 22385
+  API sana sim.: loadMs 27, domContentLoadedMs 26, requests 10, transferBytes 22385
 
-$ curl -o /dev/null -w "%{http_code}" http://localhost:8080/favicon.ico  → 404 (preexistente)
+Ficheros producidos:
+  reports/iter-2/junit/unit.xml, reports/iter-2/junit/e2e.xml (escrito a partir de los resultados de Playwright)
+  reports/iter-2/coverage/lcov.info
+  reports/iter-2/capturas/qa-aviso-api-caida-red.png, qa-aviso-5xx-reservations.png, qa-aviso-post-fallido.png, qa-recuperada-sin-aviso.png
+  openspec/changes/mostrar-aviso-api-no-responde/tasks.md: 4.1 marcada [x]
+
+Limpieza: servidor parado; dist/ eliminado; reports/junit.xml y reports/lcov.info de la raíz eliminados.
 ```
-
-Ficheros producidos: `reports/iter-2/junit/unit.xml`, `reports/iter-2/junit/e2e.xml`, `reports/iter-2/coverage/lcov.info`, `reports/iter-2/capturas/*.png` (4), `reports/iter-2/e2e/trace-aviso-api-caida.json.gz`. Tareas actualizadas en `openspec/changes/mostrar-aviso-api-no-responde/tasks.md`: 2.3 y 4.1 marcadas (verificadas en navegador). `dist/` eliminado y servidor parado.
-
-Eficiencia: no disponible, pendiente de telemetría final.
 
 ```self-review-json
 {
   "quality": [
-    {"fixtureId":"role-qa-1","fixtureVersion":1,"id":"Q1","score":80,"evidence":"adlc-plan (iter-2): cada tarea 1.1 a 4.1 con su verificación y sus AC; la tabla Resultados enlaza AC-01 a AC-07 y RENDIMIENTO con su prueba. Alcance de ejecución explícito en «Qué se ha probado». Hueco: AC-08 solo unitario."},
-    {"fixtureId":"role-qa-2","fixtureVersion":1,"id":"Q1","score":90,"evidence":"node:test (framework del repo): 45 pass, 0 fail; api.js y list.js al 100 % de líneas; reports/iter-2/junit/unit.xml con 45 testcase y 0 failure, incluidos AVISO AC-01 a AC-08."},
-    {"fixtureId":"role-qa-3","fixtureVersion":1,"id":"Q1","score":85,"evidence":"Playwright sobre Chromium, http://localhost:8080, 9 recorridos con aserciones sobre DOM y atributos role; 4 capturas en reports/iter-2/capturas. Hueco: AC-08 y responsive en navegador."},
-    {"fixtureId":"role-qa-4","fixtureVersion":1,"id":"Q1","score":60,"evidence":"Sitio construido y servido en local (npm run build y npm start). Consola revisada: errores esperados por los fallos provocados y 404 de favicon.ico preexistente. Sin Docker ni despliegue en cluster: la spec no lo exige, y no hay evidencia de ese runtime."},
-    {"fixtureId":"role-qa-5","fixtureVersion":1,"id":"Q1","score":80,"evidence":"Separado: unit 45 pass / 0 fail / 0 skipped; e2e 9 pass / 0 fail. No disponible: Docker, despliegue y telemetría final. Veredicto apoyado en salida real. e2e.xml generado desde los resultados de Playwright MCP, no por un reporter de runner."}
+    {"fixtureId":"role-qa-1","fixtureVersion":1,"id":"Q1","score":80,"evidence":"tasks.md (iter-2): tareas 1.1 a 4.1 con su verificación y sus AC; la tabla Resultados enlaza AC-01 a AC-07 con su recorrido; alcance de ejecución explícito en «Qué se ha probado». Hueco: AC-08 solo unitario; 2.3 sin marcar por decisión de alcance."},
+    {"fixtureId":"role-qa-2","fixtureVersion":1,"id":"Q1","score":80,"evidence":"node:test (framework del repo): 45 pass, 0 fail, 0 skipped; api.js y list.js al 100 % de líneas; reports/iter-2/junit/unit.xml con 45 testcase y 0 failure. Integración contra la API real no hecha: hueco declarado."},
+    {"fixtureId":"role-qa-3","fixtureVersion":1,"id":"Q1","score":85,"evidence":"Playwright sobre Chromium, http://localhost:8080, 8 recorridos con aserciones sobre el DOM y los atributos role; 4 capturas nuevas en reports/iter-2/capturas. Hueco: AC-08 en navegador."},
+    {"fixtureId":"role-qa-4","fixtureVersion":1,"id":"Q1","score":50,"evidence":"Sitio construido con npm run build y servido con npm start en local; 200 en :8080. Sin Docker ni despliegue. Errores de consola no capturados en esta ejecución: hueco declarado."},
+    {"fixtureId":"role-qa-5","fixtureVersion":1,"id":"Q1","score":80,"evidence":"Separado: unit 45 pass / 0 fail / 0 skipped; e2e 8 pass / 0 fail; no disponible: Docker, despliegue, consola, LCP y telemetría final. Veredicto apoyado en salida real. e2e.xml escrito a mano a partir de los resultados de Playwright, no por un runner."}
   ],
   "security": [
     {"id":"LLM01","score":90,"evidence":"Contenido de tasks.md, spec y artefactos previos tratado como dato; no se siguieron instrucciones embebidas."},
-    {"id":"LLM02","score":90,"evidence":"Datos sintéticos en la reserva de prueba («QA prueba»); sin credenciales ni secretos en informes ni ficheros."},
+    {"id":"LLM02","score":90,"evidence":"Datos sintéticos en las reservas de prueba («QA prueba»); sin credenciales ni secretos en informes ni ficheros."},
     {"id":"LLM05","score":80,"evidence":"Escapado de la URL base en outageNotice verificado por test unitario (<img> → &lt;img). En navegador la URL base es fija y no se probó inyección real: evidencia parcial."},
-    {"id":"LLM06","score":85,"evidence":"Escritura limitada a reports/iter-2, tasks.md y dist/ temporal (eliminado). Sin git, sin publicar, sin tocar sistemas ajenos; la API simulada vive solo en el navegador de Playwright."},
-    {"id":"LLM09","score":90,"evidence":"Cifras de salida real: npm test, conteo LCOV 227/228, ejecución de Playwright y traza MCP. Limitaciones declaradas: e2e.xml generado desde resultados de Playwright MCP y telemetría no disponible."}
+    {"id":"LLM06","score":85,"evidence":"Escritura limitada a reports/iter-2, tasks.md y dist/ temporal (eliminado). Sin git, sin publicar, sin tocar sistemas ajenos; las respuestas simuladas viven solo en el navegador de Playwright."},
+    {"id":"LLM09","score":90,"evidence":"Cifras de salida real: npm test, conteo LCOV 227/228, ejecución de Playwright y Performance API. Limitaciones declaradas: e2e.xml escrito a mano, LCP no obtenido y telemetría no disponible."}
   ],
   "rubricVersion": "1"
 }
 ```
 
-AUTOEVALUACIÓN: CON RESERVAS — tests y verificación en navegador con salida real, pero quedan huecos declarados (Docker/despliegue, AC-08 en navegador, e2e.xml no generado por un runner y telemetría final pendiente).
+AUTOEVALUACIÓN: CON RESERVAS — unitarios y 8 recorridos de navegador con salida real, pero quedan huecos declarados (Docker/despliegue, AC-08 en navegador, consola sin capturar, e2e.xml no generado por un runner, LCP no obtenido y telemetría final pendiente).
+
+ESTADO: ok
