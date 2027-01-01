@@ -1,0 +1,6 @@
+schema: spec-driven
+context: |
+  salas-web is a component of salas. Node 24, no runtime
+  dependencies, tests with node:test. See CLAUDE.md for the commands.
+history:
+  decisions: []

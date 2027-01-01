@@ -1,0 +1,4 @@
+node_modules/
+reports/*.xml
+reports/lcov.info
+dist/

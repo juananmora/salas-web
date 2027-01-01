@@ -1,0 +1,8 @@
+# How this component runs in an environment (the ephemeral ones included).
+# salas-api is built from its repository, checked out next to this one.
+services:
+  salas-web:
+    build: .
+    ports: ['8080:8080']
+    environment:
+      API_UPSTREAM: http://salas-api:3000

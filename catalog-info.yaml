@@ -1,0 +1,15 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: salas-web
+  description: "Portal web para reservar salas de reuniones."
+  tags: ["javascript","web","salas"]
+spec:
+  type: website
+  lifecycle: experimental
+  owner: "vivero-team"
+  system: salas
+  consumesApis:
+    - salas-api
+  dependsOn:
+    - component:default/salas-api
