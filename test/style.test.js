@@ -66,3 +66,7 @@ test('no fixed width wider than a 360 px phone, so nothing scrolls sideways', ()
   const fixed = [...css.matchAll(/(?<![-\w])(?:min-)?width:\s*(\d+)px/g)].map((m) => Number(m[1]));
   assert.ok(fixed.every((px) => px <= 360), `anchos fijos mayores de 360 px: ${fixed}`);
 });
+
+test('the footer shows the version v1.0', () => {
+  assert.match(footer, /<span class="footer-version">v1\.0<\/span>/);
+});
