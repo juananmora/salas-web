@@ -69,6 +69,11 @@ pipeline {
               ).trim()
             }
             echo "${env.COMPONENT} in ${env.TARGET}: ${env.PREVIOUS ?: 'nothing'} -> ${params.VERSION}"
+            script {
+              // The public address of salas-api in each environment: the factory's
+              // k8s/jenkins/06-salas.yaml publishes it there.
+              env.API_URL = env.API_URL ?: [dev: 'http://localhost:30121', pre: 'http://localhost:30122', pro: 'http://localhost:30123'][env.TARGET]
+            }
             sh '''
               # The browser calls salas-api directly: the environment must say where it is.
               [ -n "${API_URL:-}" ] || { echo "API_URL is not set for $TARGET: the public address of salas-api"; exit 1; }
