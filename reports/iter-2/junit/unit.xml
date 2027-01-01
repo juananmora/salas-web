@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="AVISO AC-01 a network error on GET /rooms is reported as kind network" time="0.000629" classname="test"/>
+	<testcase name="AVISO AC-02 a 5xx answer keeps its status so the page can show the outage notice" time="0.000105" classname="test"/>
+	<testcase name="AVISO AC-07 a 4xx answer is reported as http with its status, not as network" time="0.000065" classname="test"/>
+	<testcase name="AVISO AC-06 a request without answer is cancelled after 8 s and counts as network" time="0.000368" classname="test"/>
+	<testcase name="AVISO AC-06 a body that stops arriving after the timeout is also reported as network" time="0.000102" classname="test"/>
+	<testcase name="AVISO AC-06 an answer in time clears the timer, so the request is not cancelled later" time="0.000100" classname="test"/>
+	<testcase name="AC-09 names and reservations from the API are shown as text, not markup" time="0.000376" classname="test"/>
+	<testcase name="AC-03 a room card shows name, capacity and each slot as HH:MM–HH:MM with who booked it" time="0.000050" classname="test"/>
+	<testcase name="AC-03 a room without reservations is shown as free all day" time="0.000033" classname="test"/>
+	<testcase name="AVISO AC-01 a network failure shows the notice with the API base URL" time="0.000050" classname="test"/>
+	<testcase name="AVISO AC-02 a 5xx answer shows the notice" time="0.000037" classname="test"/>
+	<testcase name="AVISO AC-07 a 4xx answer, invalid data or another error does not show the notice" time="0.000036" classname="test"/>
+	<testcase name="AVISO AC-08 the API base URL is escaped in the notice" time="0.000028" classname="test"/>
+	<testcase name="RF-03 the booking form has the five fields and the status regions" time="0.000679" classname="test"/>
+	<testcase name="AC-14 a missing field is reported in Spanish and no request is sent" time="0.000257" classname="test"/>
+	<testcase name="AC-14 a malformed date, a malformed time and an end not after the start are rejected" time="0.000333" classname="test"/>
+	<testcase name="AC-11 and AC-12 a 201 sends the exact body and confirms with the reservation" time="0.000063" classname="test"/>
+	<testcase name="AC-11 the confirmation names the room and the slot, or says &amp;quot;la sala&amp;quot; if the room is unknown" time="0.000074" classname="test"/>
+	<testcase name="AC-12 createReservation sends a JSON POST with the booking as body" time="0.000181" classname="test"/>
+	<testcase name="AC-12 a 201 whose body is not a reservation, or is not JSON, is invalid" time="0.000242" classname="test"/>
+	<testcase name="AC-13 a 409 says the slot is taken" time="0.000063" classname="test"/>
+	<testcase name="AC-15 a 400 says the data is not valid" time="0.000045" classname="test"/>
+	<testcase name="AC-16 a 404 says the room no longer exists and suggests reloading" time="0.000048" classname="test"/>
+	<testcase name="a network failure or a 5xx says there is no connection" time="0.000150" classname="test"/>
+	<testcase name="an unexpected error is reported without leaking its text" time="0.000059" classname="test"/>
+	<testcase name="AC-08 requests go to the configured base URL" time="0.000918" classname="test"/>
+	<testcase name="AC-01 lists the rooms the API answers, in its order" time="0.000093" classname="test"/>
+	<testcase name="AC-05 a failed connection is a network error" time="0.000213" classname="test"/>
+	<testcase name="AC-06 an HTTP error keeps its status" time="0.000059" classname="test"/>
+	<testcase name="AC-05 and AC-06 the page says what went wrong with the API" time="0.000114" classname="test"/>
+	<testcase name="AC-10 rooms without a name or with a non-numeric capacity are dropped and counted" time="0.000066" classname="test"/>
+	<testcase name="AC-10 malformed reservations are dropped and counted" time="0.000119" classname="test"/>
+	<testcase name="AC-10 the day status says when API data was skipped" time="0.000044" classname="test"/>
+	<testcase name="an answer that is not a JSON array is invalid" time="0.000084" classname="test"/>
+	<testcase name="the date of the query is encoded and the day is asked for" time="0.000047" classname="test"/>
+	<testcase name="AC-02 an empty room list shows the no-rooms message and no room cards" time="0.000035" classname="test"/>
+	<testcase name="AC-03 groups the reservations of a day by room, ordered by start time" time="0.002866" classname="test"/>
+	<testcase name="AC-04 a room without reservations on the new day is free" time="0.000034" classname="test"/>
+	<testcase name="AC-04 an answer to an older day request is discarded" time="0.000037" classname="test"/>
+	<testcase name="serves the site and does not proxy the API" time="0.014758" classname="test"/>
+	<testcase name="links and buttons show a visible focus indicator" time="0.000476" classname="test"/>
+	<testcase name="text and control colours meet WCAG AA" time="0.000170" classname="test"/>
+	<testcase name="the page has a title and a place for the version" time="0.000078" classname="test"/>
+	<testcase name="no fixed width wider than a 360 px phone, so nothing scrolls sideways" time="0.000109" classname="test"/>
+	<testcase name="AVISO AC-04 the outage alert is a role alert, apart from the status line" time="0.000064" classname="test"/>
+	<!-- tests 45 -->
+	<!-- suites 0 -->
+	<!-- pass 45 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 317.619909 -->
+</testsuites>
