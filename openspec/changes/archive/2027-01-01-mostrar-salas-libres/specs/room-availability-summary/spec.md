@@ -30,19 +30,19 @@ El contador MUST recalcularse cuando la persona cambia el día, pulsa «Recargar
 
 - **WHEN** la persona cambia la fecha y la API responde con las reservas de ese día
 - **THEN** el contador usa solo las reservas de la nueva fecha
-- Validación: test/room-availability.test.js (`npm test`)
+- Validación: comprobación manual en navegador con API simulada (`npm run build && npm start`); no cubierta por `npm test`
 
 #### Scenario: AC-04 Respuesta tardía de una petición anterior
 
 - **WHEN** la respuesta de una petición de un día anterior llega después de la petición vigente
 - **THEN** el contador no cambia y conserva el valor de la petición vigente
-- Validación: test/room-availability.test.js (`npm test`)
+- Validación: comprobación manual en navegador con API simulada (`npm run build && npm start`); no cubierta por `npm test`
 
 #### Scenario: AC-05 Reserva confirmada
 
 - **WHEN** la persona confirma una reserva para el día mostrado
 - **THEN** el contador se recalcula con las reservas que devuelve la API tras la confirmación
-- Validación: test/room-availability.test.js (`npm test`) y prueba manual en `npm run build && npm start`
+- Validación: comprobación manual en navegador (`npm run build && npm start`) con API simulada; no cubierta por `npm test`
 
 ### Requirement: RF-03 Contador sin datos falsos ante error o lista vacía
 
@@ -64,7 +64,7 @@ Si `GET /rooms` o `GET /reservations` fallan, el contador MUST mostrar el texto 
 
 - **WHEN** la persona cambia de fecha y la respuesta aún no ha llegado
 - **THEN** el contador queda sin texto hasta que llega la respuesta
-- Validación: test/room-availability.test.js (`npm test`)
+- Validación: comprobación manual en navegador con API simulada (`npm run build && npm start`); no cubierta por `npm test`
 
 ### Requirement: RNF-01 Cálculo puro sobre datos validados
 
