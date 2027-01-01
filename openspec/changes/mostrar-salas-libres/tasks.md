@@ -7,33 +7,35 @@ Fuentes: [[adlc-prd]] (RF-01 a RF-03, RNF-01 a RNF-03) y [[adlc-criterios]] (AC-
 
 ## 1. Cálculo puro en src/occupancy.js
 
-- [ ] 1.1 `freeRoomsText(rooms, reservations)` devuelve «N de M salas libres» contando como libres las salas sin ninguna reserva ese día (RF-01, RNF-01) (AC-01, AC-02)
+- [x] 1.1 `freeRoomsText(rooms, reservations)` devuelve «N de M salas libres» contando como libres las salas sin ninguna reserva ese día (RF-01, RNF-01) (AC-01, AC-02)
   - Verificación: `test/room-availability.test.js`: 3 salas con 1 reservada → «2 de 3 salas libres»; 3 salas sin reservas → «3 de 3 salas libres». `npm test` en verde.
-- [ ] 1.2 `freeRoomsText` ignora las reservas cuyo `roomId` no está en la lista de salas y devuelve cadena vacía si no hay salas (RF-03, RNF-01) (AC-07, AC-09)
+- [x] 1.2 `freeRoomsText` ignora las reservas cuyo `roomId` no está en la lista de salas y devuelve cadena vacía si no hay salas (RF-03, RNF-01) (AC-07, AC-09)
   - Verificación: `test/room-availability.test.js`: una reserva de sala desconocida no reduce el número libre; con lista de salas vacía el resultado es «» (nunca «0 de 0»).
 
 ## 2. Cableado en la cabecera y en la carga
 
-- [ ] 2.1 `public/index.html`: elemento `<p id="availability">` dentro de `<header>`, bajo la descripción, sin `role` propio para no duplicar el anuncio de `#status` (RF-01, RNF-02) (AC-01)
+- [x] 2.1 `public/index.html`: elemento `<p id="availability">` dentro de `<header>`, bajo la descripción, sin `role` propio para no duplicar el anuncio de `#status` (RF-01, RNF-02) (AC-01)
   - Verificación: `test/room-availability.test.js` comprueba que `id="availability"` aparece dentro de `<header>…</header>`; en el navegador el contador se ve bajo la descripción.
-- [ ] 2.2 `src/app.js` en `showDay`: vacía el contador al empezar la carga y, tras una respuesta vigente, lo escribe con `textContent` usando `freeRoomsText`; una respuesta antigua no lo toca (RF-02, RNF-02) (AC-03, AC-04, AC-08, AC-11)
+- [x] 2.2 `src/app.js` en `showDay`: vacía el contador al empezar la carga y, tras una respuesta vigente, lo escribe con `textContent` usando `freeRoomsText`; una respuesta antigua no lo toca (RF-02, RNF-02) (AC-03, AC-04, AC-08, AC-11)
   - Verificación: navegador con API simulada (`npm run build && npm start`): cambiar de día muestra el contador del nuevo día; la carga deja el contador vacío; `grep -n "availability" src/app.js` solo muestra `textContent`.
-- [ ] 2.3 `src/app.js`: si falla `GET /rooms` o `GET /reservations`, el contador muestra «No se puede calcular la disponibilidad ahora» y ningún número (RF-03) (AC-06)
+- [x] 2.3 `src/app.js`: si falla `GET /rooms` o `GET /reservations`, el contador muestra «No se puede calcular la disponibilidad ahora» y ningún número (RF-03) (AC-06)
   - Verificación: navegador con la API parada y con `mode=day500`: el contador muestra el texto neutro y ningún número; la ocupación sigue sin pintarse.
 - [ ] 2.4 `src/app.js`: el contador se recalcula al pulsar «Recargar» y tras una reserva confirmada, porque ambos pasan por `showDay` (RF-02) (AC-05)
   - Verificación: navegador: tras confirmar una reserva en el día mostrado, el contador pasa de «3 de 3 salas libres» a «2 de 3 salas libres»; «Recargar» repite el cálculo.
+  - Estado: reserva confirmada comprobada («2 de 2» → «1 de 2»); «Recargar» pendiente de comprobar en navegador.
 
 ## 3. Tests, dependencias y cobertura
 
-- [ ] 3.1 Cobertura de líneas del código nuevo ≥ 80 % en `src/occupancy.js` (RNF-03) (AC-12)
+- [x] 3.1 Cobertura de líneas del código nuevo ≥ 80 % en `src/occupancy.js` (RNF-03) (AC-12)
   - Verificación: `npm test` en verde y `reports/lcov.info` con ≥ 80 % de líneas en `src/occupancy.js`.
-- [ ] 3.2 Sin dependencias ni cambios de API: `package.json` no gana `dependencies` y `src/api.js` y `src/booking.js` no cambian (RNF-02) (AC-10)
+- [x] 3.2 Sin dependencias ni cambios de API: `package.json` no gana `dependencies` y `src/api.js` y `src/booking.js` no cambian (RNF-02) (AC-10)
   - Verificación: `node -e "if (require('./package.json').dependencies) process.exit(1)"` sale con 0; `git diff --stat -- src/api.js src/booking.js package.json` no muestra cambios.
 
 ## 4. Verificación de integración
 
 - [ ] 4.1 Recorrer AC-01 a AC-12 de extremo a extremo con la API simulada, en escritorio y a 360 px (RF-01 a RF-03, RNF-01 a RNF-03) (AC-01 a AC-12)
   - Verificación: `npm test` en verde; `npm run build && npm start` sirve la web con el contador; `openspec validate mostrar-salas-libres --strict` pasa («is valid»).
+  - Estado: en curso. Comprobados en navegador AC-01, AC-03, AC-05, AC-06, AC-07 y la ausencia de desbordamiento a 360 px y 1280 px; AC-04 (respuesta tardía) y AC-08 (carga vacía) cubiertos por código, sin prueba de navegador.
 
 ## Workflow follow-up
 

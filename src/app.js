@@ -1,6 +1,6 @@
 import { createApi } from './api.js';
 import { confirmationMessage, submitBooking } from './booking.js';
-import { groupByRoom, requestGate } from './occupancy.js';
+import { availabilityUnavailableMessage, freeRoomsText, groupByRoom, requestGate } from './occupancy.js';
 import { dayStatus, escapeHtml, loadErrorMessage, roomCard } from './list.js';
 
 const config = window.APP_CONFIG;
@@ -10,6 +10,12 @@ const fields = ['roomId', 'date', 'startTime', 'endTime', 'reservedBy'];
 
 let rooms = [];
 const gate = requestGate();
+
+/** The header counter: an empty text hides it, so it never shows a false number. */
+const showAvailability = (text) => {
+  $('availability').textContent = text;
+  $('availability').hidden = text === '';
+};
 
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
@@ -27,16 +33,19 @@ const showDay = async (date) => {
   const request = gate.next();
   $('status').textContent = 'Cargando…';
   $('items').innerHTML = '';
+  showAvailability('');
   try {
     const [roomList, reservations] = await Promise.all([api.rooms(), api.reservations(date)]);
     if (!gate.isLatest(request)) return;
     rooms = roomList.items;
     fillRoomSelect(rooms);
     $('items').innerHTML = groupByRoom(rooms, reservations.items).map(roomCard).join('');
+    showAvailability(freeRoomsText(rooms, reservations.items));
     $('status').textContent = dayStatus(rooms.length, date, roomList.skipped + reservations.skipped);
   } catch (error) {
     if (!gate.isLatest(request)) return;
     $('status').textContent = loadErrorMessage(error, config.apiUrl);
+    showAvailability(availabilityUnavailableMessage);
   }
 };
 
