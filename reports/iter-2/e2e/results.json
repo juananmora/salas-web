@@ -1,0 +1,36 @@
+{
+  "stage": "dlv-qa-engineer",
+  "iteration": "iter-2",
+  "slug": "mostrar-salas-libres",
+  "method": "Navegador (Playwright MCP, Chromium) contra la web real (node src/main.js en :8080, build con API_URL=http://localhost:3000) y una API simulada HTTP en :3000 fuera del repositorio; modos de error controlados por POST /__control.",
+  "executedAt": "2027-01-01T12:45Z",
+  "passed": 18,
+  "total": 18,
+  "results": [
+    { "id": "AC-02 sin reservas", "expected": "3 de 3 salas libres", "actual": "3 de 3 salas libres", "pass": true },
+    { "id": "AC-01 una sala reservada + Recargar (2.4)", "expected": "2 de 3 salas libres", "actual": "2 de 3 salas libres", "pass": true },
+    { "id": "AC-03 cambio de día usa solo el día nuevo", "expected": "3 de 3 salas libres", "actual": "3 de 3 salas libres", "pass": true },
+    { "id": "AC-09 sala desconocida no reduce libres", "expected": "3 de 3 salas libres", "actual": "3 de 3 salas libres", "pass": true },
+    { "id": "AC-04 respuesta tardía del 12 no pisa el 13", "expected": "3 de 3 salas libres", "actual": "3 de 3 salas libres", "pass": true },
+    { "id": "AC-08 carga en curso deja el contador vacío", "expected": "hidden, sin texto", "actual": "hidden, sin texto", "pass": true },
+    { "id": "AC-08 tras respuesta vuelve a mostrar", "expected": "3 de 3 salas libres", "actual": "3 de 3 salas libres", "pass": true },
+    { "id": "AC-07 lista de salas vacía oculta el contador", "expected": "hidden, sin texto", "actual": "hidden, sin texto", "pass": true },
+    { "id": "AC-06 error rooms500 texto neutro sin número", "expected": "No se puede calcular la disponibilidad ahora", "actual": "No se puede calcular la disponibilidad ahora", "pass": true },
+    { "id": "AC-06 error res500 texto neutro sin número", "expected": "No se puede calcular la disponibilidad ahora", "actual": "No se puede calcular la disponibilidad ahora", "pass": true },
+    { "id": "AC-06 error network texto neutro sin número", "expected": "No se puede calcular la disponibilidad ahora", "actual": "No se puede calcular la disponibilidad ahora", "pass": true },
+    { "id": "AC-03 día 15 antes de reservar", "expected": "3 de 3 salas libres", "actual": "3 de 3 salas libres", "pass": true },
+    { "id": "AC-05 tras reserva confirmada", "expected": "2 de 3 salas libres", "actual": "2 de 3 salas libres", "pass": true },
+    { "id": "AC-05 confirmación visible", "expected": "texto no vacío", "actual": "texto no vacío", "pass": true },
+    { "id": "2.4 Recargar recalcula tras cambio externo", "expected": "1 de 3 salas libres", "actual": "1 de 3 salas libres", "pass": true },
+    { "id": "AC-12 sin desbordamiento a 1280 px", "expected": true, "actual": true, "pass": true },
+    { "id": "AC-01 360 px sin desbordamiento y contador visible", "expected": "scrollWidth <= clientWidth y visible", "actual": "scrollWidth=360 clientWidth=360 visible=true", "pass": true },
+    { "id": "AC-11 contador sin HTML hijo", "expected": 0, "actual": 0, "pass": true }
+  ],
+  "expectedErrorResponses": ["500 http://localhost:3000/rooms (modo rooms500)", "500 http://localhost:3000/reservations (modo res500)", "ERR_EMPTY_RESPONSE (modo network)"],
+  "screenshots": [
+    "reports/iter-2/capturas/desktop-ac02-3-de-3.png",
+    "reports/iter-2/capturas/desktop-ac01-2-de-3.png",
+    "reports/iter-2/capturas/desktop-ac05-reserva-confirmada.png",
+    "reports/iter-2/capturas/mobile-360-ac01-1-de-3.png"
+  ]
+}
