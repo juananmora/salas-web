@@ -20,9 +20,9 @@ Fuentes: [[adlc-prd]] (RF-01 a RF-03, RNF-01 a RNF-03) y [[adlc-criterios]] (AC-
   - Verificación: navegador con API simulada (`npm run build && npm start`): cambiar de día muestra el contador del nuevo día; la carga deja el contador vacío; `grep -n "availability" src/app.js` solo muestra `textContent`.
 - [x] 2.3 `src/app.js`: si falla `GET /rooms` o `GET /reservations`, el contador muestra «No se puede calcular la disponibilidad ahora» y ningún número (RF-03) (AC-06)
   - Verificación: navegador con la API parada y con `mode=day500`: el contador muestra el texto neutro y ningún número; la ocupación sigue sin pintarse.
-- [ ] 2.4 `src/app.js`: el contador se recalcula al pulsar «Recargar» y tras una reserva confirmada, porque ambos pasan por `showDay` (RF-02) (AC-05)
+- [x] 2.4 `src/app.js`: el contador se recalcula al pulsar «Recargar» y tras una reserva confirmada, porque ambos pasan por `showDay` (RF-02) (AC-05)
   - Verificación: navegador: tras confirmar una reserva en el día mostrado, el contador pasa de «3 de 3 salas libres» a «2 de 3 salas libres»; «Recargar» repite el cálculo.
-  - Estado: reserva confirmada comprobada («2 de 2» → «1 de 2»); «Recargar» pendiente de comprobar en navegador.
+  - Estado: verificado en navegador (QA iter-2): reserva confirmada «3 de 3» → «2 de 3»; «Recargar» tras un cambio externo en la API recalcula a «1 de 3». Ver `reports/iter-2/dlv-qa-engineer.md`.
 
 ## 3. Tests, dependencias y cobertura
 
@@ -33,9 +33,9 @@ Fuentes: [[adlc-prd]] (RF-01 a RF-03, RNF-01 a RNF-03) y [[adlc-criterios]] (AC-
 
 ## 4. Verificación de integración
 
-- [ ] 4.1 Recorrer AC-01 a AC-12 de extremo a extremo con la API simulada, en escritorio y a 360 px (RF-01 a RF-03, RNF-01 a RNF-03) (AC-01 a AC-12)
+- [x] 4.1 Recorrer AC-01 a AC-12 de extremo a extremo con la API simulada, en escritorio y a 360 px (RF-01 a RF-03, RNF-01 a RNF-03) (AC-01 a AC-12)
   - Verificación: `npm test` en verde; `npm run build && npm start` sirve la web con el contador; `openspec validate mostrar-salas-libres --strict` pasa («is valid»).
-  - Estado: en curso. Comprobados en navegador AC-01, AC-03, AC-05, AC-06, AC-07 y la ausencia de desbordamiento a 360 px y 1280 px; AC-04 (respuesta tardía) y AC-08 (carga vacía) cubiertos por código, sin prueba de navegador.
+  - Estado: verificado (QA iter-2): 18/18 comprobaciones de navegador con API simulada en HTTP, incluidas AC-04 (respuesta tardía) y AC-08 (carga vacía), antes solo cubiertas por código; escritorio y 360 px sin desbordamiento. AC-10 y AC-11 se comprueban en revisión del diff de la PR. Detalle en `reports/iter-2/dlv-qa-engineer.md`.
 
 ## Workflow follow-up
 
