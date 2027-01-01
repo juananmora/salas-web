@@ -11,13 +11,58 @@
       <div class="brand-bar"><span class="brand-mark">Reserva de salas</span></div>
       <div class="header-inner">
         <h1>Reserva de salas</h1>
-        <p>Busca una sala libre y resérvala</p>
+        <p>Consulta la ocupación de cada sala y resérvala</p>
       </div>
     </header>
     <main>
-      <h2>Listado</h2>
-      <p id="status" role="status">Cargando…</p>
-      <ul id="items" class="grid"></ul>
+      <section aria-labelledby="occupancy-title">
+        <h2 id="occupancy-title">Ocupación del día</h2>
+        <div class="toolbar">
+          <label for="day">Día</label>
+          <input id="day" type="date" />
+          <button id="reload" type="button">Recargar</button>
+        </div>
+        <p id="status" role="status">Cargando…</p>
+        <ul id="items" class="grid"></ul>
+      </section>
+
+      <section aria-labelledby="booking-title">
+        <h2 id="booking-title">Reservar una sala</h2>
+        <div id="form-alert" class="message error" role="alert"></div>
+        <p id="booking-status" class="message success" role="status"></p>
+        <form id="booking-form" class="booking" novalidate>
+          <div class="fields">
+            <div class="field">
+              <label for="roomId">Sala</label>
+              <select id="roomId" name="roomId" aria-describedby="error-roomId">
+                <option value="">Elige una sala</option>
+              </select>
+              <p id="error-roomId" class="field-error"></p>
+            </div>
+            <div class="field">
+              <label for="date">Fecha</label>
+              <input id="date" name="date" type="date" aria-describedby="error-date" />
+              <p id="error-date" class="field-error"></p>
+            </div>
+            <div class="field">
+              <label for="startTime">Hora de inicio</label>
+              <input id="startTime" name="startTime" type="time" aria-describedby="error-startTime" />
+              <p id="error-startTime" class="field-error"></p>
+            </div>
+            <div class="field">
+              <label for="endTime">Hora de fin</label>
+              <input id="endTime" name="endTime" type="time" aria-describedby="error-endTime" />
+              <p id="error-endTime" class="field-error"></p>
+            </div>
+            <div class="field">
+              <label for="reservedBy">Quién reserva</label>
+              <input id="reservedBy" name="reservedBy" type="text" autocomplete="name" aria-describedby="error-reservedBy" />
+              <p id="error-reservedBy" class="field-error"></p>
+            </div>
+          </div>
+          <button type="submit">Reservar</button>
+        </form>
+      </section>
     </main>
     <footer>
       <div class="footer-inner">

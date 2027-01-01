@@ -35,7 +35,7 @@ La web SHALL consultar la ocupación del día elegido y mostrar, para cada sala,
 #### Scenario: AC-04 Cambio de día
 
 - **WHEN** la persona cambia la fecha
-- **THEN** la web pide `GET /reservations?date=` con la nueva fecha y la ocupación mostrada pasa a ser la del nuevo día, sin reservas del día anterior
+- **THEN** la web pide `GET /reservations?date=` con la nueva fecha y la ocupación mostrada pasa a ser la del nuevo día, sin reservas del día anterior; un control «Recargar» vuelve a consultar salas y ocupación del día elegido
 - Validación: test/room-occupancy.test.js (`npm test`)
 
 ### Requirement: RF-06 Mostrar fallos de conexión con la API
@@ -82,7 +82,7 @@ La web MUST validar los datos recibidos de la API antes de usarlos y MUST escapa
 
 - **WHEN** la API devuelve un nombre de sala o de reservante que contiene HTML
 - **THEN** ese texto se muestra como texto y no se interpreta como marcado
-- Validación: test/room-occupancy.test.js (`npm test`)
+- Validación: test/list.test.js (`npm test`)
 
 #### Scenario: AC-10 Dato de la API mal formado
 
