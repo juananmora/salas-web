@@ -5,45 +5,44 @@
 Slug: web-ocupacion-reservas-salas
 Iteración: iter-1
 
-# Revisión independiente · web-ocupacion-reservas-salas (iter-1)
+# Revisión independiente · iter-1
 
-Revisado el diff `git diff bbbd77c HEAD` (26 ficheros de código y specs) contra `openspec/changes/web-ocupacion-reservas-salas/` (specs, tasks.md, design.md). Consumidos: `adlc-criterios` (AC-01 a AC-19), `dlv-informe-tests`, `adlc-seguridad` y `adlc-frontend`. Brain: `get_related_intents` vacío; no hay repositorios cargados en el space.
+Revisión del cambio `openspec/changes/web-ocupacion-reservas-salas/` contra sus deltas (`room-occupancy`, `room-booking`, `list-page`) y `tasks.md`. Esta revisión sustituye a la anterior de este mismo iter-1: tres de sus hallazgos (H1, H3, H4) ya no se sostienen con el código actual.
 
-## Verificado y correcto
+## Evidencia ejecutada
 
-- `npm test`: 27 pasan, 0 fallan (`tests 27 / pass 27 / fail 0`).
-- `package.json` y `package-lock.json` sin cambios: RNF-04 y AC-17 cumplidos.
-- Escapado: `roomCard` y `fillRoomSelect` escapan; `errors` y confirmación van por `textContent`; `src/api.js` valida salas y reservas (AC-09, AC-10).
-- Mapa de respuestas de `submitBooking`: 201, 409, 400, 404, red y 5xx traducidos (AC-13, AC-15, AC-16; RF-06).
-- `scripts/build.mjs` escribe `apiUrl` desde `API_URL` con el valor por defecto (AC-08).
-- `src/serve.js` ya no reenvía `/api/*` (test de 404 en `test/serve.test.js`).
+- `node --test --experimental-test-coverage --test-coverage-exclude='test/**' --test-reporter=spec` (salida a stdout, sin escribir en `reports/`): `tests 34 · pass 34 · fail 0`. Cobertura: `api.js` 100 %, `booking.js` 98,72 %, `list.js` 100 %, `occupancy.js` 100 %, `serve.js` 100 %. `src/app.js` no aparece.
+- `grep "^SF:" reports/iter-1/coverage/lcov.info`: `api.js, booking.js, list.js, occupancy.js, serve.js`. `app.js` no está en el informe de cobertura.
+- Lectura de `src/app.js` (101 líneas), `src/api.js`, `src/booking.js`, `src/list.js`, `src/occupancy.js`, `src/serve.js`, `scripts/build.mjs`, `deploy/kubernetes.yaml`, `Jenkinsfile`, `package.json` (sin `dependencies`).
+- No se ha ejecutado el navegador ni se ha llamado a una API real; esos puntos se dan por verificados solo según lo que declaran QA y frontend, y no los he repetido.
 
-## Hallazgos que piden cambios
+## Estado de los hallazgos de la revisión anterior
 
-**H1 · AC-02 sin test (spec: «Validación: test/room-occupancy.test.js»).** No hay ningún test de lista vacía. La decisión vive en `src/app.js:43` (`noRoomsMessage`), que ningún test importa. Consecuencia: una regresión en la lista vacía pasa `npm test`. Corrección: mover la decisión a una función pura (p. ej. en `src/list.js`) y testearla.
+- **H1 · AC-02 sin test: resuelto.** `test/room-occupancy.test.js:89-90` cubre `dayStatus(0, …)` → `noRoomsMessage` y `groupByRoom([], …)` → `[]`.
+- **H3 · `createReservation` sin cobertura: resuelto.** `test/room-booking.test.js:61-70` comprueba método `POST`, `Content-Type: application/json` y el cuerpo; `:77` y `:85` cubren respuestas 201 no válidas.
+- **H4 · `API_UPSTREAM` en el despliegue: resuelto en el repositorio.** `deploy/kubernetes.yaml` define `API_URL: __API_URL__`; `Jenkinsfile:73-76` aborta si `API_URL` no existe. Queda abierta la tarea 5.4 (datos por entorno), que no es un defecto de código.
+- **M5 · Tareas:** `tasks.md` ya marca 2.2 y 4.2 como hechas; el estado de la tabla de sub-issues indica «en curso» y debe alinearse. Esto lo gestiona el motor, no bloquea.
 
-**H2 · RNF-05 incumplido para `src/app.js`.** El requisito exige tests unitarios para cada comportamiento nuevo. `src/app.js` tiene unas 118 líneas nuevas sin test, y como ningún test lo importa, no aparece en `reports/lcov.info` (solo `api.js`, `booking.js`, `list.js`, `occupancy.js` y `serve.js`). El 80 % comprobado no incluye el flujo que más se puede romper: AC-04 (descarte de respuestas antiguas con `latestRequest`), AC-11 (confirmación y recarga) y AC-13 (datos conservados tras 409). Hoy solo está verificado a mano. Corrección: extraer la lógica de `showDay` y del envío a funciones puras testeables, o testear `app.js` con un DOM simulado.
+## Hallazgos vigentes
 
-**H3 · `createApi.createReservation` sin cobertura (`src/api.js:58-66`).** Las líneas 59-65 no se ejecutan en ningún test, y `48-49` (respuesta que no es JSON) tampoco. AC-12 se prueba con un sustituto de `createReservation`, así que no se comprueba el `POST` real: método, `Content-Type: application/json`, cuerpo serializado ni el rechazo de un 201 con cuerpo inválido. Corrección: test con `fetch` inyectado que verifique esas cuatro cosas.
+### H2 · Lógica nueva de `src/app.js` sin test unitario (RNF-05) · bloquea
 
-**H4 · Despliegue sin `API_URL` (`deploy/kubernetes.yaml:46-47`).** Sigue definiendo `API_UPSTREAM: http://salas-api:3000`, una variable del proxy retirado, y no define `API_URL`. La imagen se construye con el valor por defecto `http://localhost:3000`, que el navegador del usuario no puede alcanzar; ningún test ni el `smoke-test.sh` lo detecta. Corrección: sustituir por `API_URL` con la dirección pública de la API en cada entorno. Coincide con SEC-03 de `adlc-seguridad`.
+- **Dónde:** `src/app.js`, 101 líneas nuevas: `showDay` (l. 23-38), `clearErrors` / `showValidationErrors` (l. 40-55), el manejador de `submit` del formulario (l. 67-83), el botón «Recargar» (l. 64), el cambio de día (l. 58-62) y el control de peticiones obsoletas.
+- **Regla:** `specs/room-booking/spec.md`, RNF-05: «Cada comportamiento nuevo MUST llegar con tests unitarios ejecutados por `npm test`». `CLAUDE.md`: «new behaviour arrives with unit tests».
+- **Qué falla:** el flujo que une la API con el DOM no se ejecuta en `npm test`. `app.js` no está en `reports/iter-1/coverage/lcov.info`, así que AC-18 («cobertura ≥ 80 % del código nuevo según `reports/lcov.info`») se cumple solo porque el informe excluye el fichero.
+- **Escenarios afectados solo con prueba manual:** AC-04 (cambio de día y «Recargar»), AC-11 (recarga de ocupación tras 201), AC-13 (conservación de datos en 409 en el propio formulario). Las piezas puras sí tienen test (`groupByRoom`, `requestGate`, `submitBooking`, `confirmationMessage`), pero la orquestación no.
+- **Consecuencia:** una regresión en el cableado (por ejemplo, no llamar a `showDay` tras 201, o que un 409 vacíe el formulario) no la detecta ningún test.
+- **Cambio pedido:** o bien extraer la orquestación a un módulo puro con `fetch`/DOM inyectados y cubrirla con `npm test`, o bien añadir un test de `app.js` con un DOM mínimo, e incluir `app.js` en la medición de cobertura. Después, volver a generar `reports/lcov.info` y comprobar ≥ 80 %.
 
-**M5 · Seguimiento de tareas inconsistente.** `tasks.md` deja 2.2 y 4.2 sin marcar (la tabla del intent las da «en curso») y marca 6.1 como hecha. 4.2 sí tiene evidencia en `dlv-informe-tests` (`mode=day500`), pero no está anotada en la tarea. Corrección: cerrar H1 y anotar la evidencia de 4.2 antes de marcarlas.
+## Menores (no bloquean)
 
-## Hallazgos menores (no bloquean)
-
-- `booking-status` («Reserva confirmada…») no se limpia al cambiar de día; puede mostrar una confirmación de otro día (`dlv-informe-tests`, punto 1). No contradice AC-11.
-- `openspec/specs/list-page/spec.md` aún dice `GET /api/rooms`. Es lo esperado hasta archivar el cambio; archivarlo antes de la PR.
+- `openspec/specs/list-page/spec.md` sigue diciendo `GET /api/rooms`. Es un paso de archivado previo a la PR, ya listado en `tasks.md`.
+- `reports/lcov.info` no existe en el árbol de trabajo (está en `.gitignore` y se genera con `npm test`); el AC-18 depende de ejecutarlo.
 - Cabeceras de seguridad ausentes en `src/serve.js` (SEC-01 de `adlc-seguridad`).
 
-## Lo que no se ha podido comprobar
+## Sin comprobar
 
-- Comportamiento con la API real (CORS, formato de errores 400 y 404): solo hay API simulada.
-- Node 24 (el proyecto pide `>=24`; el entorno tiene v22).
-- Ningún despliegue real: H4 se confirma por lectura del manifiesto, no por ejecución.
-
-## Veredicto
+- Navegador a 360 px y API real (CORS, 400/404 reales): no repetidos en esta revisión.
+- Despliegue real y validación del YAML con un parser.
 
 VEREDICTO: KO
-
-Requested changes: H1, H2, H3 y H4; M5 como parte del cierre de tareas. Los menores pueden ir en la misma iteración.
