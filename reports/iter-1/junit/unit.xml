@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="AC-09 names and reservations from the API are shown as text, not markup" time="0.000410" classname="test"/>
+	<testcase name="AC-03 a room card shows name, capacity and each slot as HH:MM–HH:MM with who booked it" time="0.000051" classname="test"/>
+	<testcase name="AC-03 a room without reservations is shown as free all day" time="0.000033" classname="test"/>
+	<testcase name="RF-03 the booking form has the five fields and the status regions" time="0.000421" classname="test"/>
+	<testcase name="AC-14 a missing field is reported in Spanish and no request is sent" time="0.000199" classname="test"/>
+	<testcase name="AC-14 a malformed date, a malformed time and an end not after the start are rejected" time="0.000309" classname="test"/>
+	<testcase name="AC-11 and AC-12 a 201 sends the exact body and confirms with the reservation" time="0.000061" classname="test"/>
+	<testcase name="AC-13 a 409 says the slot is taken" time="0.000105" classname="test"/>
+	<testcase name="AC-15 a 400 says the data is not valid" time="0.000044" classname="test"/>
+	<testcase name="AC-16 a 404 says the room no longer exists and suggests reloading" time="0.000040" classname="test"/>
+	<testcase name="a network failure or a 5xx says there is no connection" time="0.000054" classname="test"/>
+	<testcase name="an unexpected error is reported without leaking its text" time="0.000041" classname="test"/>
+	<testcase name="AC-08 requests go to the configured base URL" time="0.000601" classname="test"/>
+	<testcase name="AC-01 lists the rooms the API answers, in its order" time="0.000074" classname="test"/>
+	<testcase name="AC-05 a failed connection is a network error" time="0.000192" classname="test"/>
+	<testcase name="AC-06 an HTTP error keeps its status" time="0.000059" classname="test"/>
+	<testcase name="AC-10 rooms without a name or with a non-numeric capacity are dropped and counted" time="0.000051" classname="test"/>
+	<testcase name="AC-10 malformed reservations are dropped and counted" time="0.000125" classname="test"/>
+	<testcase name="an answer that is not a JSON array is invalid" time="0.000050" classname="test"/>
+	<testcase name="the date of the query is encoded and the day is asked for" time="0.000051" classname="test"/>
+	<testcase name="AC-03 groups the reservations of a day by room, ordered by start time" time="0.002696" classname="test"/>
+	<testcase name="AC-04 a room without reservations on the new day is free" time="0.000037" classname="test"/>
+	<testcase name="serves the site and does not proxy the API" time="0.011863" classname="test"/>
+	<testcase name="links and buttons show a visible focus indicator" time="0.000369" classname="test"/>
+	<testcase name="text and control colours meet WCAG AA" time="0.000097" classname="test"/>
+	<testcase name="the page has a title and a place for the version" time="0.000041" classname="test"/>
+	<testcase name="no fixed width wider than a 360 px phone, so nothing scrolls sideways" time="0.000051" classname="test"/>
+	<!-- tests 27 -->
+	<!-- suites 0 -->
+	<!-- pass 27 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 200.972318 -->
+</testsuites>

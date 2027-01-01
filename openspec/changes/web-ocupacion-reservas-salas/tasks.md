@@ -52,7 +52,7 @@ Fuentes: [[adlc-prd]] (RF-01 a RF-06, RNF-01 a RNF-05), [[adlc-criterios]] (AC-0
 
 ## 6. Verificación de integración
 
-- [ ] 6.1 Recorrer AC-01 a AC-19 de extremo a extremo con la API simulada y el formulario en escritorio y a 360 px (RF-01 a RF-06, RNF-01 a RNF-05) (AC-01 a AC-19)
+- [x] 6.1 Recorrer AC-01 a AC-19 de extremo a extremo con la API simulada y el formulario en escritorio y a 360 px (RF-01 a RF-06, RNF-01 a RNF-05) (AC-01 a AC-19)
   - Verificación: `npm test` en verde, `npm run build && npm start` sirve la web, `openspec validate web-ocupacion-reservas-salas --strict` pasa, y la lista de AC con su evidencia se anota en el informe de construcción.
 
 ## Workflow follow-up
