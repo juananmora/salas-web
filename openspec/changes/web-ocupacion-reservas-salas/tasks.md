@@ -60,6 +60,8 @@ Fuentes: [[adlc-prd]] (RF-01 a RF-06, RNF-01 a RNF-05), [[adlc-criterios]] (AC-0
 
 - [x] 7.1 `public/index.html`: el pie muestra el texto «v1.0» como `span.footer-version`, independiente de `#version` que rellena `src/app.js` (RF-07)
   - Verificación: `test/style.test.js` «the footer shows the version v1.0» en verde; `npm test` en verde.
+- [x] 7.2 `public/index.html`: el pie muestra el texto «2027» como `span.footer-year`, junto a la versión (RF-08)
+  - Verificación: `test/style.test.js` «the footer shows the year 2027» en verde; `npm test` en verde.
 
 ## Workflow follow-up
 

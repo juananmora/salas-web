@@ -70,3 +70,7 @@ test('no fixed width wider than a 360 px phone, so nothing scrolls sideways', ()
 test('the footer shows the version v1.0', () => {
   assert.match(footer, /<span class="footer-version">v1\.0<\/span>/);
 });
+
+test('the footer shows the year 2027', () => {
+  assert.match(footer, /<span class="footer-year">2027<\/span>/);
+});

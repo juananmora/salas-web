@@ -15,6 +15,7 @@ Las personas de la organización no tienen una forma sencilla de ver qué salas 
 - **RF-05** Validación previa en cliente (campos obligatorios, formato de fecha y horas, fin posterior al inicio) y traducción de los 400 y 404 de la API a mensajes en español comprensibles.
 - **RF-06** Si no hay conexión con la API o responde con error, se muestra un mensaje comprensible en la propia pantalla, sin pantalla en blanco.
 - **RF-07** Mostrar el texto «v1.0» en el pie de página, sin llamar a la API para ello.
+- **RF-08** Mostrar el texto «2027» en el pie de página, sin llamar a la API para ello.
 - **RNF-01** Usable en móvil: sin desplazamiento horizontal en pantallas estrechas, para consultar y reservar.
 - **RNF-02** La URL base de la API es configurable (por defecto `http://localhost:3000`); la web se sirve en un puerto distinto de la API.
 - **RNF-03** Seguridad de entrada y salida: todo dato recibido de la API se valida y todo lo que se pinta se escapa (CLAUDE.md del repositorio).
