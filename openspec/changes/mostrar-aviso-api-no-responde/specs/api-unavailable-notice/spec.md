@@ -26,7 +26,7 @@ La web SHALL mostrar en la pantalla un aviso destacado con la URL base de la API
 
 - **WHEN** `POST /reservations` falla por red o 5xx
 - **THEN** no se muestra el aviso de no responde y el formulario conserva su mensaje de error existente
-- Validación: `npm test` (test/list.test.js o test/room-booking.test.js: el aviso no aparece tras un fallo de POST)
+- Validación: comprobación manual en el navegador (sin test automático): con la API simulada, un fallo de `POST /reservations` no muestra el aviso de no responde y el formulario conserva su mensaje de error
 
 ### Requirement: RF-02 Aviso como alerta y retirada al recuperarse
 
@@ -42,7 +42,7 @@ El aviso SHALL usar `role="alert"` y SHALL estar separado de la línea de estado
 
 - **WHEN** una carga posterior de `GET /rooms` y `GET /reservations?date=` tiene éxito
 - **THEN** el aviso desaparece y se muestran las salas y sus reservas
-- Validación: `npm test` (test/list.test.js: el aviso se retira tras una carga correcta)
+- Validación: comprobación manual en el navegador (sin test automático): tras una carga correcta de `GET /rooms` y `GET /reservations?date=`, el aviso desaparece
 
 ### Requirement: RF-03 Límite de tiempo en las peticiones
 

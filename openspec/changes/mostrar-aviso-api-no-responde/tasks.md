@@ -20,8 +20,8 @@ Nota de nombres: los tests de este cambio llevan el prefijo «AVISO AC-xx» para
   - Verificación: `test/list.test.js`: red y 5xx devuelven aviso con la URL base; 4xx y `invalid` devuelven `null`; una URL base con `<img>` queda como `&lt;img`.
 - [x] 2.2 `public/index.html` y `public/styles.css`: elemento `#outage` con `role="alert"`, separado de `#status` (que conserva `role="status"`), oculto por defecto, con estilo destacado (RF-02) (AC-04)
   - Verificación: `test/style.test.js` comprueba que `#outage` tiene `role="alert"`, que `#status` conserva `role="status"` y que existe la regla CSS de `#outage`.
-- [x] 2.3 `src/app.js`: `showDay` escribe en `#outage` el resultado de `outageNotice` en el `catch` y lo vacía al completar una carga correcta; `submitBooking` no toca `#outage` (RF-01, RF-02, RF-04) (AC-03, AC-05)
-  - Verificación: la decisión está en `outageNotice` (test 2.1); `app.js` no tiene tests unitarios, así que se comprueba en el navegador: API caída muestra el aviso, una carga correcta lo retira y un fallo de `POST /reservations` no lo muestra (tarea 4.1).
+- [ ] 2.3 `src/app.js`: `showDay` escribe en `#outage` el resultado de `outageNotice` en el `catch` y lo vacía al completar una carga correcta; `submitBooking` no toca `#outage` (RF-01, RF-02, RF-04) (AC-03, AC-05)
+  - Verificación: la decisión de mostrar o no el aviso está en `outageNotice` (test 2.1); el cableado de `app.js` no tiene tests automáticos. AC-03 y AC-05 se comprueban a mano en el navegador con la API simulada (tarea 4.1).
 
 ## 3. Cobertura y restricciones
 
@@ -32,7 +32,7 @@ Nota de nombres: los tests de este cambio llevan el prefijo «AVISO AC-xx» para
 
 ## 4. Verificación de integración
 
-- [x] 4.1 Extremo a extremo en el navegador con una API simulada: API caída (AC-01), 5xx (AC-02), petición colgada (AC-06), recuperación (AC-05) y fallo de `POST /reservations` sin aviso (AC-03) (RF-01, RF-02, RF-03, RF-04) (AC-01, AC-02, AC-03, AC-05, AC-06)
+- [ ] 4.1 Comprobación manual en el navegador con una API simulada de AC-03 (fallo de `POST /reservations` sin aviso de no responde) y AC-05 (recuperación: el aviso desaparece tras una carga correcta) (RF-02, RF-04) (AC-03, AC-05). AC-01, AC-02 y AC-06 quedan cubiertos por tests automáticos (tareas 1.2 y 2.1)
   - Verificación: capturas en `reports/iter-2/capturas/` y resultados en `reports/iter-2/`; `npm test` en verde antes de la captura.
 
 ## Workflow follow-up
