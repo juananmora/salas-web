@@ -28,7 +28,7 @@ const isReservation = (reservation) =>
 
 const keepValid = (data, isValid) => {
   if (!Array.isArray(data)) throw new ApiError('invalid');
-  const items = data.filter(isValid);
+  const items = data.filter((item) => isValid(item));
   return { items, skipped: data.length - items.length };
 };
 
