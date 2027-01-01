@@ -72,7 +72,7 @@ pipeline {
             script {
               // The browser and the E2E tests both call salas-api: its name in the cluster reaches it from
               // both, because OrbStack resolves cluster names on the Mac.
-              env.API_URL = env.API_URL ?: "http://salas-api.salas-${env.TARGET}.svc.cluster.local:3000"
+              env.API_URL = env.API_URL ?: "http://salas-api.salas-${env.TARGET}.svc.cluster.local:8080"
             }
             sh '''
               # The browser calls salas-api directly: the environment must say where it is.
