@@ -32,20 +32,30 @@ const keepValid = (data, isValid) => {
   return { items, skipped: data.length - items.length };
 };
 
+/** Time a request may wait for the API before it counts as «no responde». */
+export const REQUEST_TIMEOUT_MS = 8000;
+
 /** `fetchImpl` is injectable so the tests need no server. */
 export const createApi = (baseUrl, fetchImpl = fetch) => {
   const request = async (path, init) => {
-    let response;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
-      response = await fetchImpl(`${baseUrl}${path}`, init);
-    } catch {
-      throw new ApiError('network');
-    }
-    if (!response.ok) throw new ApiError('http', response.status);
-    try {
-      return await response.json();
-    } catch {
-      throw new ApiError('invalid', response.status);
+      let response;
+      try {
+        response = await fetchImpl(`${baseUrl}${path}`, { ...init, signal: controller.signal });
+      } catch {
+        throw new ApiError('network');
+      }
+      if (!response.ok) throw new ApiError('http', response.status);
+      try {
+        return await response.json();
+      } catch {
+        if (controller.signal.aborted) throw new ApiError('network');
+        throw new ApiError('invalid', response.status);
+      }
+    } finally {
+      clearTimeout(timer);
     }
   };
 

@@ -28,3 +28,10 @@ export const loadErrorMessage = (error, apiUrl) => {
   if (error instanceof ApiError && error.kind === 'invalid') return 'La API ha devuelto datos que no se pueden leer.';
   return `No se puede conectar con la API (${apiUrl}). Comprueba que está en marcha y vuelve a intentarlo.`;
 };
+
+/** Alert shown above the rooms when the API does not answer (network, timeout or 5xx). Null for any other failure. */
+export const outageNotice = (error, apiUrl) => {
+  const down = error instanceof ApiError && (error.kind === 'network' || (error.kind === 'http' && error.status >= 500));
+  if (!down) return null;
+  return `<p class="outage-message">No se puede conectar con la API (${escapeHtml(apiUrl)}). Comprueba que está en marcha y vuelve a intentarlo.</p>`;
+};

@@ -1,7 +1,7 @@
 import { createApi } from './api.js';
 import { confirmationMessage, submitBooking } from './booking.js';
 import { groupByRoom, requestGate } from './occupancy.js';
-import { dayStatus, escapeHtml, loadErrorMessage, roomCard } from './list.js';
+import { dayStatus, escapeHtml, loadErrorMessage, outageNotice, roomCard } from './list.js';
 
 const config = window.APP_CONFIG;
 const api = createApi(config.apiUrl);
@@ -33,10 +33,12 @@ const showDay = async (date) => {
     rooms = roomList.items;
     fillRoomSelect(rooms);
     $('items').innerHTML = groupByRoom(rooms, reservations.items).map(roomCard).join('');
+    $('outage').innerHTML = '';
     $('status').textContent = dayStatus(rooms.length, date, roomList.skipped + reservations.skipped);
   } catch (error) {
     if (!gate.isLatest(request)) return;
     $('status').textContent = loadErrorMessage(error, config.apiUrl);
+    $('outage').innerHTML = outageNotice(error, config.apiUrl) ?? '';
   }
 };
 

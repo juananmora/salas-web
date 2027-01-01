@@ -66,3 +66,9 @@ test('no fixed width wider than a 360 px phone, so nothing scrolls sideways', ()
   const fixed = [...css.matchAll(/(?<![-\w])(?:min-)?width:\s*(\d+)px/g)].map((m) => Number(m[1]));
   assert.ok(fixed.every((px) => px <= 360), `anchos fijos mayores de 360 px: ${fixed}`);
 });
+
+test('AVISO AC-04 the outage alert is a role alert, apart from the status line', () => {
+  assert.match(html, /<div id="outage" role="alert"><\/div>/);
+  assert.match(html, /<p id="status" role="status">/);
+  assert.match(findRule('#outage'), /border:[^;]*var\(--error\)/);
+});
